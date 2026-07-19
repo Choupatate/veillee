@@ -520,6 +520,82 @@ check("assignPixelPositions: deterministic — identical output across runs", ()
   assert.deepEqual(a, b);
 });
 
+// --- co-parents without a recorded partnership -----------------------------------
+
+check("coParentPairs: two people sharing a child form one pair, deduped across children", () => {
+  const { ids, parentsOf } = graphFrom([
+    { id: "parent-a" },
+    { id: "parent-b" },
+    { id: "child", parents: ["parent-a", "parent-b"] },
+    { id: "sibling", parents: ["parent-a", "parent-b"] },
+  ]);
+  const pairs = TreeGraphLogic.coParentPairs(ids, parentsOf);
+  assert.equal(pairs.length, 1);
+  assert.deepEqual(pairs[0].slice().sort(), ["parent-a", "parent-b"]);
+});
+
+check("computeLayers: a co-parent with no recorded partnership is pulled to the other parent's layer", () => {
+  // A reported bug: Dad (no recorded parents, no
+  // recorded partner) has a child with Mum, who is herself a child
+  // of a grandparent couple -- without co-parent equalization Dad
+  // strands on layer 0 among the grandparents while Mum sits on
+  // layer 1, and their child's drop-line spans rows from a mid-air
+  // point.
+  const { ids, parentsOf, partnersOf } = graphFrom([
+    { id: "grandpa", partners: ["grandma"] },
+    { id: "grandma", partners: ["grandpa"] },
+    { id: "mum", parents: ["grandpa", "grandma"] },
+    { id: "dad" },
+    { id: "baby", parents: ["dad", "mum"] },
+  ]);
+  const layer = TreeGraphLogic.computeLayers(ids, parentsOf, partnersOf);
+  assert.equal(layer["dad"], layer["mum"]);
+  assert.equal(layer["baby"], layer["mum"] + 1);
+});
+
+check("layoutFamily + assignPixelPositions: unpartnered co-parents stand adjacent over their child", () => {
+  // parent-a and parent-b are the child's two parents but were never
+  // recorded as partners -- they must still stand side by side (one
+  // unit), not drift to opposite ends of the row with the trunk drawn
+  // from a mid-air midpoint.
+  const people = [
+    { id: "parent-a" },
+    { id: "other-a", partners: ["other-b"] },
+    { id: "other-b", partners: ["other-a"] },
+    { id: "parent-b" },
+    { id: "child", parents: ["parent-a", "parent-b"] },
+    { id: "cousin", parents: ["other-a", "other-b"] },
+  ];
+  const { ids, parentsOf, partnersOf, childrenOf } = graphFrom(people);
+  const layout = TreeGraphLogic.layoutFamily(ids, parentsOf, partnersOf, childrenOf);
+  const assigned = TreeGraphLogic.assignPixelPositions(
+    layout.rows, parentsOf, childrenOf, partnersOf, layout.componentOf, GAPS
+  );
+  const dist = Math.abs(assigned.xById["parent-b"] - assigned.xById["parent-a"]);
+  assert.equal(
+    dist,
+    GAPS.cardWidth + GAPS.gapPartner,
+    `parent-a and parent-b should be adjacent as one unit, got ${dist}px apart`
+  );
+  // and child sits centered under the pair
+  const pairMid =
+    (assigned.xById["parent-a"] + assigned.xById["parent-b"]) / 2 + GAPS.cardWidth / 2;
+  const childCenter = assigned.xById["child"] + GAPS.cardWidth / 2;
+  assert.ok(
+    Math.abs(pairMid - childCenter) < 0.5,
+    `child at ${childCenter}, co-parent pair midpoint at ${pairMid}`
+  );
+});
+
+check("partnerPairs: co-parents without a recorded partnership get NO marriage line", () => {
+  const { ids, partnersOf } = graphFrom([
+    { id: "parent-a" },
+    { id: "parent-b" },
+    { id: "child", parents: ["parent-a", "parent-b"] },
+  ]);
+  assert.deepEqual(TreeGraphLogic.partnerPairs(ids, partnersOf), []);
+});
+
 // --- assignLanes -----------------------------------------------------------------
 
 check("assignLanes: non-overlapping extents all share lane 0", () => {
