@@ -744,8 +744,8 @@ pages to read aloud, one story to a screen, in type big enough to read from
 across a sofa. First whatever happened on this day in earlier years (up to
 three), then a sealed letter that opened in the last 30 days, then a few
 more at random, five pages in all. Drafts, letters still sealed, archived
-stories and instants are never in it, and neither is a story kept to a group
-the reader isn't in.
+stories and instants are never in it, and neither is any story kept to a
+group — even one the reader belongs to, since an evening is read to a room.
 
 Every screen that opens it on the same day gets the same evening, so the
 tablet on the sofa and the phone in someone's hand agree, and "Another

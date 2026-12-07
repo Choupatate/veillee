@@ -279,8 +279,10 @@ def _evening():
     evening is a pure function of the visible stories, the date and the
     seed (`timeline.evening_programme`), so nothing has to be stored and a
     page reloaded halfway through is the same page. The stories come
-    through `visible_stories`, so a scoped story is only ever in the
-    evening of someone allowed to read it."""
+    through `visible_stories`, and then lose every story kept to a group,
+    the reader's own groups included: an evening is read *to* a room, and
+    the person holding the book may be in a group the listeners are not.
+    A scoped story is still read the ordinary way, on its own page."""
     seed = request.args.get("seed", 0, type=int)
     if not 0 <= seed < EVENING_SEED_LIMIT:
         seed = 0
@@ -289,7 +291,7 @@ def _evening():
     except ValueError:
         asked = None
     day = evening_day(asked, date.today())
-    stories = visible_stories()
+    stories = [s for s in visible_stories() if not s.audience]
     programme = evening_programme(stories, day, seed)
     return programme, day, seed, stories, {"seed": seed, "day": day.isoformat()}
 

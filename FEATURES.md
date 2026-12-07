@@ -8906,9 +8906,9 @@ archived stories out; instants (F13) are left out too, for the reason
 aloud. A story that qualifies twice (a letter that opened on its own
 anniversary) is read once.
 
-The list it is handed is `views.visible_stories()` and nothing else, so a
-story kept to a group (F40) is in the evening of the people who can read
-it and in nobody else's. The routes add nothing to `test_groups.py`'s
+The list it is handed is `views.visible_stories()` and nothing else, with
+every story kept to a group (F40) then left out — the reader's own groups
+included, because an evening is read to a room (see the last section). The routes add nothing to `test_groups.py`'s
 ratchet: the opening card and every turn are computed from the gated list,
 and the one story a page reads in full is fetched with `get_story_or_404`,
 which 404s what the reader may not see. `/evening` is in that file's
@@ -9040,15 +9040,16 @@ under "On this day" whenever that block has a story in it — the moment the
 app knows it has something to offer. And a line in the help page's
 glossary (F42): *Evening*.
 
-### Scope cuts and an open question
+### Scope cuts
 
-- **A story kept to a group is in its members' evenings.** That is the
-  gate working as designed, and the one thing here worth a second thought:
-  an evening is read *to* a room, and the person who opened it may be in a
-  group the listeners are not. The "Kept to …" marker is on the page, so
-  the reader sees it before reading aloud; leaving scoped stories out of
-  evenings altogether would be one line in `_evening()` if a family wants
-  it.
+- **A story kept to a group is in nobody's evening, its members'
+  included.** The gate alone would have put it in its members' evenings,
+  but an evening is read *to* a room, and the person who opened it may be
+  in a group the listeners are not; the "Kept to …" marker would only warn
+  the reader once the room could already see the title. Settled on review:
+  `_evening()` drops every story with an audience before the programme is
+  drawn. A scoped story is still read the ordinary way, on its own page,
+  by the people it is kept for.
 - **No settings.** Five pages, three anniversaries, thirty days for a
   letter, fifteen minutes awake: named constants, commented where they
   are defined, deliberately not knobs.

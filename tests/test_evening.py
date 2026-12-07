@@ -5,8 +5,8 @@ what order, and that the same evening comes back for the same date and
 seed — as pure functions over in-memory stories with explicit dates. Then
 the pages themselves: the opening card, one story to a page, the goodnight,
 the empty book and the stale link. Last, the part that must never slip: an
-evening is built from what the *reader* may see, so a story kept to a group
-is in nobody else's evening, on any page, with any seed.
+evening is read to a room, so a story kept to a group is in nobody's
+evening — not even its members' — on any page, with any seed.
 """
 
 from datetime import date, timedelta
@@ -455,11 +455,16 @@ def test_a_story_kept_to_a_group_is_in_nobody_elses_evening(scoped_book):
     assert "A day out" in outsider.get("/evening").data.decode()
 
 
-def test_a_reader_in_the_group_finds_it_first(scoped_book):
+def test_a_story_kept_to_a_group_stays_out_of_its_members_evenings_too(scoped_book):
+    # An evening is read to whoever is in the room, not just to the reader
+    # holding the book: a member's evening leaves the story out as well...
     insider = scoped_book.test_client()
     _login(insider, "maman", "hunter22")
-    page = insider.get("/evening/1").data.decode()
-    assert "The secret" in page
-    assert "scoped body" in page
-    # Read aloud to a room, a scoped story says so before it is read.
-    assert "Kept to Just us" in page
+    for seed in range(5):
+        for html in _walk_evening(insider, seed):
+            assert "The secret" not in html, seed
+            assert "scoped body" not in html, seed
+    assert "A day out" in insider.get("/evening").data.decode()
+    # ...while the story itself is exactly as readable as before, on its page.
+    timeline = insider.get("/").data.decode()
+    assert "The secret" in timeline
