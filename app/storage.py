@@ -40,6 +40,16 @@ STORY_ID_RE = re.compile(r"^[a-z0-9-]+$")
 FILENAME_RE = re.compile(r"^[a-z0-9._-]+$")
 VERSION_ID_RE = re.compile(r"^\d{8}T\d{6}\d{6}$")
 MEMO_RE = re.compile(r"^memo-(\d{3})\.(webm|m4a|mp3|ogg)$")
+# F74: what a phone or camera may hand over. Whatever it is, the book keeps
+# an MP4 of it (video.py converts it); this list only says what is worth
+# trying to convert.
+VIDEO_ALLOWED_EXTENSIONS = ("mp4", "mov", "m4v", "webm", "mkv", "3gp", "avi")
+VIDEO_RE = re.compile(r"^video-(\d{3})\.mp4$")
+# Where an uploaded video waits, as uploaded, until its MP4 exists. Inside
+# the story folder on purpose: it travels in a backup, and a server that
+# restarts mid-conversion finds it again (video.resume_pending).
+VIDEO_INCOMING_DIR = ".incoming"
+_INCOMING_RE = re.compile(r"^video-(\d{3})\.([a-z0-9]+)(\.failed)?$")
 
 MAX_IMAGE_EDGE = 2000
 THUMB_MAX_EDGE = 320
@@ -745,6 +755,116 @@ def save_memo(stories_dir, story_id: str, file_storage) -> str:
     filename = f"memo-{number:03d}.{ext}"
     file_storage.save(story_path / filename)
     return filename
+
+
+def _video_numbers(story_path: Path) -> set:
+    numbers = set()
+    for path in story_path.glob("video-*"):
+        m = re.match(r"^video-(\d{3})\.", path.name)
+        if m:
+            numbers.add(int(m.group(1)))
+    incoming = story_path / VIDEO_INCOMING_DIR
+    if incoming.is_dir():
+        for path in incoming.iterdir():
+            m = _INCOMING_RE.match(path.name)
+            if m:
+                numbers.add(int(m.group(1)))
+    return numbers
+
+
+def save_video_upload(stories_dir, story_id: str, file_storage) -> tuple[str, str]:
+    """Keep an uploaded video, as uploaded, in the story's `.incoming/`
+    folder until it is converted (FEATURES.md F74). Returns (the MP4
+    filename the story will refer to, the incoming filename to convert).
+
+    The number is reserved with O_EXCL, so two uploads at once cannot both
+    become video-001, and a number once used — converted, waiting or failed
+    — is never handed out again, which is what lets the MP4 be cached.
+    """
+    story_path = _story_dir(stories_dir, story_id)
+    if not story_path.is_dir():
+        raise FileNotFoundError(story_id)
+    original = file_storage.filename or ""
+    ext = original.rsplit(".", 1)[-1].lower() if "." in original else ""
+    if ext not in VIDEO_ALLOWED_EXTENSIONS:
+        raise ValueError("Unsupported video format.")
+    incoming = story_path / VIDEO_INCOMING_DIR
+    incoming.mkdir(exist_ok=True)
+    number = max(_video_numbers(story_path), default=0) + 1
+    while True:
+        if number > 999:
+            raise ValueError("This story has no room for another video.")
+        name = f"video-{number:03d}.{ext}"
+        try:
+            fd = os.open(incoming / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        except FileExistsError:
+            number += 1
+            continue
+        os.close(fd)
+        break
+    try:
+        file_storage.save(incoming / name)
+    except Exception:
+        (incoming / name).unlink(missing_ok=True)
+        raise
+    return f"video-{number:03d}.mp4", name
+
+
+def video_status(stories_dir, story_id: str, filename: str):
+    """"ready", "converting", "failed" or None for a story's video-NNN.mp4."""
+    if not VIDEO_RE.match(filename or ""):
+        return None
+    story_path = _story_dir(stories_dir, story_id)
+    if (story_path / filename).is_file():
+        return "ready"
+    stem = filename[:-len(".mp4")]
+    incoming = story_path / VIDEO_INCOMING_DIR
+    if incoming.is_dir():
+        for path in incoming.iterdir():
+            m = _INCOMING_RE.match(path.name)
+            if m and path.name.startswith(stem + "."):
+                return "failed" if m.group(3) else "converting"
+    return None
+
+
+def pending_videos(stories_dir) -> list[tuple[str, str]]:
+    """Every (story_id, incoming filename) still waiting to be converted —
+    what a restarted server picks back up."""
+    found = []
+    for incoming in sorted(Path(stories_dir).glob(f"*/{VIDEO_INCOMING_DIR}")):
+        story_id = incoming.parent.name
+        if not is_valid_story_id(story_id):
+            continue
+        for path in sorted(incoming.iterdir()):
+            m = _INCOMING_RE.match(path.name)
+            if m and not m.group(3):
+                found.append((story_id, path.name))
+    return found
+
+
+def finish_video(stories_dir, story_id: str, incoming_name: str, transcode) -> bool:
+    """Convert one waiting video with `transcode(src, mp4_path, poster_path)`
+    and file the result as video-NNN.mp4 plus its video-NNN.jpg poster.
+
+    The original is deleted only once the MP4 is in place. If conversion
+    fails it is kept, renamed `.failed`, so a video the server could not
+    read is never lost — it is still in the folder, and in every backup.
+    """
+    m = _INCOMING_RE.match(incoming_name or "")
+    if not m or m.group(3) or not is_valid_story_id(story_id):
+        return False
+    story_path = _story_dir(stories_dir, story_id)
+    src = story_path / VIDEO_INCOMING_DIR / incoming_name
+    if not src.is_file():
+        return False
+    stem = f"video-{m.group(1)}"
+    try:
+        transcode(src, story_path / f"{stem}.mp4", story_path / f"{stem}.jpg")
+    except Exception:
+        src.rename(src.with_name(src.name + ".failed"))
+        return False
+    src.unlink()
+    return True
 
 
 def delete_memo(stories_dir, story_id: str, filename: str) -> bool:

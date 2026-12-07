@@ -1527,6 +1527,75 @@
     });
   }
 
+  // --- A video into the story body (F74) ------------------------------------
+  // Sent with XMLHttpRequest rather than fetch for one reason: a video can
+  // be a gigabyte, and fetch cannot say how much of it has gone. The answer
+  // is a filename for an MP4 the server is still making; it goes into the
+  // text at once, and the story page shows it once it is ready.
+  var videoSection = document.getElementById("editor-video");
+  var videoInput = document.getElementById("video-input");
+  if (videoSection && videoInput) {
+    var videoProgress = document.getElementById("video-progress");
+    var showVideoMessage = makeMessageSetter(document.getElementById("video-message"));
+    var videoUploading = false;
+    var videoText = function (name) { return videoSection.getAttribute("data-" + name) || ""; };
+    window.addEventListener("beforeunload", function (event) {
+      if (!videoUploading) return undefined;
+      event.preventDefault();
+      event.returnValue = "";
+      return "";
+    });
+    videoInput.addEventListener("change", function () {
+      var file = videoInput.files && videoInput.files[0];
+      videoInput.value = "";
+      if (!file || videoUploading) return;
+      if (file.size > Number(videoSection.getAttribute("data-max-bytes"))) {
+        showVideoMessage(videoText("too-big"));
+        return;
+      }
+      videoUploading = true;
+      videoInput.disabled = true;
+      ensureStoryId().then(function (id) {
+        return new Promise(function (resolve, reject) {
+          var xhr = new XMLHttpRequest();
+          xhr.open("POST", fillUrlTemplate(videoSection.getAttribute("data-upload-url-template"), id));
+          var headers = window.CsrfFetch.withToken({}).headers || {};
+          Object.keys(headers).forEach(function (k) { xhr.setRequestHeader(k, headers[k]); });
+          xhr.upload.addEventListener("progress", function (e) {
+            if (!e.lengthComputable) return;
+            var pct = Math.floor((e.loaded / e.total) * 100);
+            videoProgress.hidden = false;
+            videoProgress.value = pct;
+            showVideoMessage(videoText("uploading").replace("{n}", pct));
+          });
+          xhr.addEventListener("load", function () {
+            var data = null;
+            try { data = JSON.parse(xhr.responseText); } catch (e) { data = null; }
+            if (xhr.status >= 200 && xhr.status < 300 && data && data.filename) resolve(data.filename);
+            else reject(new Error((data && data.error) || videoText("failed")));
+          });
+          xhr.addEventListener("error", function () { reject(new Error(videoText("failed"))); });
+          var formData = new FormData();
+          formData.append("file", file, file.name || "video.mp4");
+          xhr.send(formData);
+        });
+      })
+        .then(function (filename) {
+          editor.insertImage(filename);
+          markDirty();
+          showVideoMessage(videoText("added"));
+        })
+        .catch(function (error) {
+          showVideoMessage((error && error.message) || videoText("failed"));
+        })
+        .then(function () {
+          videoUploading = false;
+          videoInput.disabled = false;
+          videoProgress.hidden = true;
+        });
+    });
+  }
+
   // --- Autosave to localStorage + crash/close recovery ---------------------
   //
   // Protects against losing an in-progress edit to a browser crash, a

@@ -192,6 +192,9 @@ complete rather than merely intended to be.
   at the foot of every page and keeps playing while the reader browses,
   because while it plays, pages open in a frame of the book's own above
   the page that is sounding
+- **F74** — Videos: a story can hold videos, converted on the server by
+  ffmpeg into an MP4 every browser plays (and stripped of where it was
+  filmed), up to 1 GB each, in the background so the upload answers at once
 
 # Feature spec — F1: Authors ("two voices, one book")
 
@@ -9835,3 +9838,74 @@ away if not (iPhones do not allow it).
   memo plays where it always did.
 - Not in the bar: the editor's memo review and the evening's (F64) memos,
   which are things you do on that page.
+
+## F74. Videos
+
+### Why it was out of scope, and what changed
+
+Video sat on the "deliberately out of scope" list from the start, for two
+reasons that are still true: phones record in formats not every browser
+plays (an iPhone's HEVC `.mov` often will not play on Android or Windows),
+and videos are big. A family asked for it, and the design answers both
+rather than ignoring them.
+
+### What it does
+
+The story editor has a **Video** section with *Add a video*. The file goes
+up with a progress bar (XMLHttpRequest, because `fetch` cannot report
+upload progress and a video can take minutes), and `![](video-001.mp4)` goes
+into the text at once — a video is referred to exactly like a photo, so the
+markdown stays readable in any editor. On the page it renders as a player
+(`<video controls preload="none" playsinline>`) with a still from the video
+as its poster, captioned like a photo when the reference has alt text.
+
+### Conversion
+
+The book never keeps a video as uploaded. `app/video.py` runs ffmpeg:
+
+- **H.264 + AAC in an MP4** with `+faststart`, so it plays in every browser
+  and starts before it has finished downloading; at most 1920 px on its
+  long side; `-threads 2`, so a NAS stays usable while it works.
+- **Metadata dropped** (`-map_metadata -1`): the GPS position phones write
+  into every clip does not reach the family's book.
+- **A poster**, `video-NNN.jpg`, taken a second in (past the black first
+  frame), or at the start of a clip shorter than that.
+
+Conversion takes minutes on small hardware, so it never happens inside the
+request. The upload is kept as it arrived in the story's `.incoming/`
+folder and answered with **202** and the filename to use; one background
+thread converts videos one at a time. While it works, the story page says
+*This video is still being prepared* and asks
+`GET /api/stories/<id>/videos/<file>` every 15 seconds, loading the video
+the moment it is ready (`video.js`).
+
+### Nothing is lost
+
+- The original is deleted **only after** the MP4 is in place. Both files
+  are written through a `.part` and renamed, so a half-written video is
+  never served.
+- A video ffmpeg cannot read is kept, renamed `….failed`, and the page says
+  the original is kept safe in the story's folder.
+- `.incoming/` is inside the story folder, so a video still waiting is in
+  every backup, and a server restarted mid-conversion queues it again on
+  start (`video.resume_pending`).
+- A number once used — ready, waiting or failed — is never handed out
+  again, reserved with `O_EXCL` so two uploads at once cannot collide.
+
+### Limits and plumbing
+
+- **1 GB per video** (`video.MAX_UPLOAD_BYTES`), the family's choice: room
+  for a school play, at the cost of large backups. It is the one request
+  allowed past `MAX_CONTENT_LENGTH`, raised by a `before_request` hook in
+  `create_app` registered *before* `CSRFProtect`, because CSRF's own hook
+  reads the form and reading the form is what enforces the cap. Waitress's
+  own body limit is raised to match in `serve.py`.
+- **ffmpeg is a system program**, installed in the Docker image from
+  Debian's packages — nothing is compiled, so the arm64 build stays fast.
+  A checkout without it has no Video section, and the upload route answers
+  503 saying why.
+- **EPUB** (F10, F72): an e-reader cannot be handed a video, and a 1 GB one
+  would be the whole file, so each video becomes its poster still.
+- Accepted as uploads: mp4, mov, m4v, webm, mkv, 3gp, avi.
+- Not yet: videos from the share sheet (F57), the instant form or the
+  photo catch-up (F71) — the editor is the one way in.

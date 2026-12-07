@@ -20,7 +20,7 @@ from urllib.parse import urlparse
 
 from flask import Blueprint, current_app, jsonify, request, session
 
-from . import backup, groups, people, settings, storage
+from . import backup, groups, people, settings, storage, video
 from .timeline import is_sealed
 from .auth import admin_required_in_accounts_mode, login_required
 from .views import current_people_dir, viewer_scope
@@ -505,6 +505,50 @@ def upload_image(story_id):
         return _error("Could not process image.", 400)
 
     return jsonify({"filename": filename})
+
+
+@bp.route("/stories/<story_id>/videos", methods=["POST"])
+@login_required
+def upload_video(story_id):
+    """Take a video, keep it as uploaded, and queue its conversion to MP4
+    (FEATURES.md F74). Answers 202 with the filename the story should
+    refer to: the MP4 does not exist yet, and the page asks after it."""
+    if not video.available():
+        return _error("Videos need ffmpeg installed on the server.", 503)
+    # Allowed past the app-wide upload cap by create_app's
+    # allow_large_video_upload, which has to run before CSRF reads the form.
+    _story, error = _readable_story_or_error(story_id)
+    if error:
+        return error
+
+    file_storage = request.files.get("file")
+    if file_storage is None or not file_storage.filename:
+        return _error("No video file provided.", 400)
+
+    stories_dir = current_app.config["STORIES_DIR"]
+    try:
+        filename, incoming = storage.save_video_upload(stories_dir, story_id, file_storage)
+    except FileNotFoundError:
+        return _error("Story not found.", 404)
+    except ValueError as e:
+        return _error(str(e), 400)
+
+    video.enqueue(stories_dir, story_id, incoming)
+    response = jsonify({"filename": filename, "status": "converting"})
+    response.status_code = 202
+    return response
+
+
+@bp.route("/stories/<story_id>/videos/<filename>", methods=["GET"])
+@login_required
+def video_status(story_id, filename):
+    _story, error = _readable_story_or_error(story_id)
+    if error:
+        return _error("Video not found.", 404)
+    status = storage.video_status(current_app.config["STORIES_DIR"], story_id, filename)
+    if status is None:
+        return _error("Video not found.", 404)
+    return jsonify({"filename": filename, "status": status})
 
 
 @bp.route("/stories/<story_id>/memos", methods=["POST"])

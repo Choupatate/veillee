@@ -11,7 +11,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import claim as claim_module
 from . import secret_key as secret_key_file
-from . import settings, themes
+from . import settings, themes, video
 from .throttle import DEFAULT_LIMIT, DEFAULT_WINDOW_SECONDS, FailureThrottle
 
 MAX_CONTENT_LENGTH = 128 * 1024 * 1024
@@ -221,6 +221,10 @@ def create_app(test_config=None):
 
     app.config["STORIES_DIR"] = Path(app.config["STORIES_DIR"])
     app.config["STORIES_DIR"].mkdir(parents=True, exist_ok=True)
+    # F74: a video a stopped server was converting is still waiting, as
+    # uploaded, in its story's .incoming/ — pick it back up.
+    if not app.config.get("TESTING"):
+        video.resume_pending(app.config["STORIES_DIR"])
 
     from . import auth, i18n, routes_api, storage, timeline, views
 
@@ -241,6 +245,14 @@ def create_app(test_config=None):
         routes_settings,
         routes_themes,
     )
+
+    # F74: a video upload is the one request allowed past MAX_CONTENT_LENGTH.
+    # Raised here, before CSRFProtect's own hook, because that hook reads the
+    # form — and reading the form is what enforces the cap.
+    @app.before_request
+    def allow_large_video_upload():
+        if request.endpoint == "api.upload_video" and request.method == "POST":
+            request.max_content_length = video.MAX_UPLOAD_BYTES + 1024 * 1024
 
     csrf = CSRFProtect(app)
     # The only CSRF exemption in the app, kept here rather than as a
@@ -353,6 +365,8 @@ def create_app(test_config=None):
         # the app's own default name follows the reader's language too.
         return {
             "app_title": settings.book("TITLE") or i18n._("Veillée"),
+            "video_available": video.available(),
+            "video_max_bytes": video.MAX_UPLOAD_BYTES,
             # None for the default pack, whose colours are main.css's own.
             "theme_stylesheet": themes.stylesheet_url_path(current_theme()),
             # F50: a made pack has no stylesheet on disk — its colours are

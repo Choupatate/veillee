@@ -1223,4 +1223,16 @@ TRANSLATIONS_FR = {
     "Play": "Lecture",
     "Position in the recording": "Position dans l'enregistrement",
     "Stop listening": "Arrêter l'écoute",
+    # F74: videos
+    "Video": "Vidéo",
+    "Add a video": "Ajouter une vidéo",
+    "Uploading the video… {n}%": "Envoi de la vidéo… {n} %",
+    "This video is over 1 GB — too big to add.": "Cette vidéo dépasse 1 Go — trop lourde pour être ajoutée.",
+    "Added. It is being prepared so that it plays on every device, and will appear on the page in a few minutes.":
+        "Ajoutée. Elle est en cours de préparation pour se lire sur tous les appareils, et apparaîtra sur la page dans quelques minutes.",
+    "Could not add that video.": "Impossible d'ajouter cette vidéo.",
+    "This video is still being prepared — it will be here in a few minutes.":
+        "Cette vidéo est encore en préparation — elle sera là dans quelques minutes.",
+    "This video could not be converted. The original is kept safe in the story’s folder.":
+        "Cette vidéo n'a pas pu être convertie. L'original est conservé dans le dossier de l'histoire.",
 }

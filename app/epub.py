@@ -76,6 +76,19 @@ def _self_close_void_tags(fragment: str) -> str:
     return _VOID_TAG_RE.sub(_sub, fragment)
 
 
+_VIDEO_RE = re.compile(r"<video\b([^>]*)>.*?</video>", re.S)
+_POSTER_RE = re.compile(r'\bposter="([^"]+)"')
+
+
+def _videos_as_stills(body_html: str) -> str:
+    """F74: an e-reader cannot be handed a video (and a 1 GB one would be
+    the whole file), so each becomes the still taken from it on upload."""
+    def _sub(m):
+        poster = _POSTER_RE.search(m.group(1))
+        return f'<img src="{poster.group(1)}" alt=""/>' if poster else ""
+    return _VIDEO_RE.sub(_sub, body_html)
+
+
 def _rewrite_images(body_html: str):
     """Rewrite /story/<id>/media/<file> srcs to epub-relative paths.
 
@@ -216,7 +229,7 @@ def build_epub(title: str, min_year, max_year, authors: list, entries: list, ima
 
     for i, entry in enumerate(entries):
         story = entry["story"]
-        rewritten, images = _rewrite_images(entry["body_html"])
+        rewritten, images = _rewrite_images(_videos_as_stills(entry["body_html"]))
         rewritten = _entities_to_unicode(rewritten)
         rewritten = _self_close_void_tags(rewritten)
         for story_id, filename, epub_path in images:
