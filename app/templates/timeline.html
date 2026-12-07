@@ -89,8 +89,17 @@
 <div class="timeline__toolbar">
   <input type="search" id="timeline-search" class="timeline__search"
          placeholder="{{ _('Search titles, tags, people…') }}" aria-label="{{ _('Search stories by title, tag, or person') }}">
+  {# F68: shown by keep.js once this reader keeps at least one page here. #}
+  <button type="button" id="timeline-kept-filter" class="btn editor__toggle-chip timeline__kept-filter"
+          aria-pressed="false" hidden>
+    <svg class="keep-ribbon" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true" focusable="false"><path d="M1 1h10v14l-5-3.6L1 15z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>{{ _("Pages I keep") }} <span class="timeline__kept-count"></span>
+  </button>
   <a href="#" id="timeline-jump-latest" class="timeline__jump">{{ _("Jump to the latest ↓") }}</a>
 </div>
+<p class="timeline__kept-note" id="timeline-kept-note" hidden>
+  {{ _("Only the pages you keep. They are kept on this device, and nobody else sees them.") }}
+</p>
+<template id="timeline-kept-ribbon"><span class="timeline__kept-mark" title="{{ _('Kept') }}"><svg class="keep-ribbon" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true" focusable="false"><path d="M1 1h10v14l-5-3.6L1 15z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span></template>
 <p class="timeline__search-empty" id="timeline-search-empty" hidden>
   {{ _("No stories match") }} &ldquo;<span id="timeline-search-empty-query"></span>&rdquo;.
 </p>

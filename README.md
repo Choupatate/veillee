@@ -761,6 +761,14 @@ The book itself keeps no record of who read what. Your own browser
 remembers when you were last here, so it is per device: a tablet knows what
 that tablet has shown. On the very first visit nothing is marked.
 
+### Pages you keep
+
+A ribbon at the bottom of every story page — *Keep this page* — keeps it
+for you: a filled ribbon marks it on the timeline, and *Pages I keep*
+beside the search box shows only those. Like "new since your last visit",
+it is remembered by your own browser and nobody else can see it, so it is
+per device.
+
 ### Opening a page at random
 
 "Open a page at random" on the timeline, and "At random" on every story

@@ -1094,4 +1094,11 @@ TRANSLATIONS_FR = {
     "…and one more, marked “new” below.": "…et une autre, marquée « nouveau » plus bas.",
     "…and {n} more, marked “new” below.": "…et {n} autres, marquées « nouveau » plus bas.",
     "new": "nouveau",
+    # F68: pages I keep.
+    "Kept": "Gardée",
+    "Keep this page": "Garder cette page",
+    "Pages I keep": "Mes pages gardées",
+    "Only the pages you keep. They are kept on this device, and nobody else sees them.":
+        "Seulement les pages que vous gardez. Elles sont gardées sur cet appareil, "
+        "et personne d'autre ne les voit.",
 }

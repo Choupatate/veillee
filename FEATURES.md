@@ -169,6 +169,9 @@ complete rather than merely intended to be.
   arrived while a reader was away, remembered by their own browser rather
   than by the book, with a `published` moment on each story to measure it
   by
+- **F68** — Pages I keep: a ribbon on any story page keeps it for its
+  reader alone, and the timeline can show only those — remembered by the
+  reader's browser, like F67, and never by the book
 
 # Feature spec — F1: Authors ("two voices, one book")
 
@@ -9353,3 +9356,78 @@ nothing; with the last visit moved two days back, the card listed the
 pages added since, newest first, with the rest counted and every one of
 them pilled in the timeline; opening one from the card and coming back
 took it off both. No console errors.
+
+## F68. Pages I keep
+
+Every family book has a few pages somebody goes back to: the first steps,
+the night of the storm, the letter. Finding one again meant scrolling, or
+remembering a word from its title for the search box. A paper book gets a
+dog-eared corner. Now this one does.
+
+### What it does
+
+- **On a story page**, beside "‹ Timeline": a ribbon button, *Keep this
+  page*. Pressed, it fills in and reads *Kept*; pressed again, it lets the
+  page go.
+- **On the timeline**, every kept page wears a small filled ribbon before
+  its date, and once there is at least one, a toggle appears beside the
+  search box: *Pages I keep 3*. Switched on, the timeline shows only those
+  pages (year headings with nothing left under them fold away), with a
+  line under the toolbar saying what it is showing and where it lives:
+  *"Only the pages you keep. They are kept on this device, and nobody else
+  sees them."* It combines with the search box — kept pages matching
+  "snow" — and switching it off brings everything back.
+
+### Design
+
+- **Private, so the book never knows.** A bookmark is the opposite of a
+  reaction: nobody else sees it, nobody is told. Stored in the book it
+  would be both a record of a reader's behaviour (F64 settled that the
+  book keeps none) and readable by whoever keeps the files. So it lives in
+  the reader's browser (`localStorage` through `SafeStorage`), under one
+  key per reader — the account's person slug with accounts on, one shared
+  key with a single password — using the same `#storybook-visit` blob F67
+  added. A test checks that no route so much as mentions keeping or
+  bookmarks. The cost is the same as F67's and said on screen: it is per
+  device.
+- **The list rules are pure and tested** (`keep-logic.js`, UMD): newest
+  kept first, no duplicates, nothing that is not shaped like a story id
+  (the list comes from storage anyone can edit), at most 500. A kept page
+  that is later archived, sealed again or kept to a group the reader is no
+  longer in stays in the list — it may come back — but is not counted,
+  because the filter could not show it.
+- **One filter function.** The search box and the kept toggle used to be
+  one filter and are now two over the same entries, so `timeline.js`
+  applies both together (`applyFilters`) and `keep.js` switches its half
+  through `window.StorybookTimeline.setKeptOnly`. Two filters each setting
+  `hidden` would have un-hidden each other's entries.
+- **F45's toggle.** Both buttons are `.btn.editor__toggle-chip` with
+  `aria-pressed`, so the "on looks on, hover never imitates it" rules
+  apply as they do to every other toggle; the ribbon is an inline SVG that
+  is outlined when off and filled when on. Both are `hidden` in the markup
+  and shown by `keep.js`, so with scripting off there is no button that
+  does nothing.
+
+### Scope cuts
+
+- **No list page of its own.** The timeline already is the list, with
+  dates, ages, authors and covers; a second page would be a second
+  timeline.
+- **Not in the book view, the EPUB or the evening.** Those are the whole
+  book, read through.
+- **No sync between devices.** That would mean the book storing it.
+
+### Tests
+
+`tests/js/keep_logic_test.mjs` (6 checks): keeping and letting go, the
+cleaning of a stored list, ids that are never kept, the bound, counting
+only the pages on screen, and the keys. `tests/test_kept_pages.py` (6): the
+story page's hidden toggle and its scripts, none on a draft or a sealed
+letter, the timeline's filter, ribbon template and its honest note, the
+French, and no route about keeping at all.
+
+Verified in headless Chromium at 390px in French: no filter on a fresh
+browser; keeping a page from its story page, and a second one, survived a
+reload; the timeline's toggle read "Mes pages gardées 2", showed exactly
+those two, narrowed to one with "snow" in the search box, and brought all
+six back when switched off. No console errors.

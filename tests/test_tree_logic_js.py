@@ -14,8 +14,8 @@ editor's preview colour maths (app/static/js/palette-logic.js), and an
 evening's page-turn and keep-awake rules (app/static/js/evening-logic.js),
 a story page's swipe rule (app/static/js/swipe-logic.js), the EXIF date
 reader (app/static/js/photo-date.js), and what counts as new since a
-reader's last visit (app/static/js/visit-logic.js) as part of the bare
-`pytest` run.
+reader's last visit (app/static/js/visit-logic.js), and a reader's kept
+pages (app/static/js/keep-logic.js) as part of the bare `pytest` run.
 Skipped, not failed, when node isn't on PATH — the app has no Node
 dependency and never should; this just piggybacks on it being present
 in CI."""
@@ -189,6 +189,15 @@ def test_photo_date_pure_functions():
 def test_visit_logic_pure_functions():
     result = subprocess.run(
         [NODE, "tests/js/visit_logic_test.mjs"],
+        cwd=REPO_ROOT, capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.skipif(NODE is None, reason="node not available on PATH")
+def test_keep_logic_pure_functions():
+    result = subprocess.run(
+        [NODE, "tests/js/keep_logic_test.mjs"],
         cwd=REPO_ROOT, capture_output=True, text=True, timeout=30,
     )
     assert result.returncode == 0, result.stdout + result.stderr

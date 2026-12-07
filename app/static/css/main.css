@@ -54,6 +54,46 @@ html, body {
   }
 }
 
+/* F68: the ribbon a kept page wears. Outlined until it is kept; the
+   pressed toggle and the timeline mark fill it. */
+.keep-ribbon {
+  flex: none;
+  fill: none;
+  vertical-align: -0.15em;
+}
+
+[aria-pressed="true"] > .keep-ribbon,
+.timeline__kept-mark .keep-ribbon {
+  fill: currentColor;
+}
+
+.story__keep,
+.timeline__kept-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.story__keep[hidden],
+.timeline__kept-filter[hidden] {
+  display: none;
+}
+
+.timeline__kept-mark {
+  color: var(--color-accent);
+  margin-right: 0.35em;
+}
+
+.timeline__kept-note {
+  max-width: 40rem;
+  margin: 0.5rem auto 0;
+  padding: 0 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--color-text-dim);
+}
+
 /* ---------------------------------------------------------------------- */
 /* F17: hand-drawn visual identity ("le style du ranch")                   */
 /*                                                                          */

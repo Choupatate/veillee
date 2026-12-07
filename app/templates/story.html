@@ -44,6 +44,11 @@
     </nav>
     <div class="story__navrow">
       <a class="story__back" href="{{ url_for('pages.timeline') }}">&lsaquo; {{ _("Timeline") }}</a>
+      {# F68: shown by keep.js, which is what remembers it. #}
+      <button type="button" id="story-keep" class="btn editor__toggle-chip story__keep" aria-pressed="false"
+              data-on="{{ _('Kept') }}" data-off="{{ _('Keep this page') }}" hidden>
+        <svg class="keep-ribbon" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true" focusable="false"><path d="M1 1h10v14l-5-3.6L1 15z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="story__keep-label">{{ _("Keep this page") }}</span>
+      </button>
       {% if session.get('authed') %}
       <a class="story__edit" href="{{ url_for('pages.edit_story', story_id=story.id) }}">{{ _("Edit") }}</a>
       {% endif %}
