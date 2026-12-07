@@ -98,6 +98,28 @@
     </button>
     <p class="editor__camera-message" id="camera-message" hidden></p>
   </section>
+  {% if video_available %}
+  {# F74: a video goes into the text like a photo, as ![](video-NNN.mp4).
+     The server converts it after upload, so it is on the page a few
+     minutes after it is added rather than at once. #}
+  <section class="editor__voice editor__video" id="editor-video"
+           data-max-bytes="{{ video_max_bytes }}"
+           data-upload-url-template="/api/stories/__ID__/videos"
+           data-uploading="{{ _('Uploading the video… {n}%') }}"
+           data-too-big="{{ _('This video is over 1 GB — too big to add.') }}"
+           data-added="{{ _('Added. It is being prepared so that it plays on every device, and will appear on the page in a few minutes.') }}"
+           data-failed="{{ _('Could not add that video.') }}">
+    <h2 class="editor__voice-heading">{{ _("Video") }}</h2>
+    <div class="editor__voice-recorder">
+      <label class="btn editor__video-pick">
+        {{ _("Add a video") }}
+        <input type="file" id="video-input" class="editor__video-input" accept="video/*">
+      </label>
+      <progress class="editor__video-progress" id="video-progress" max="100" value="0" hidden></progress>
+    </div>
+    <p class="editor__voice-message" id="video-message" hidden></p>
+  </section>
+  {% endif %}
   <section class="editor__voice" id="editor-voice">
     <h2 class="editor__voice-heading">{{ _("Voice") }}</h2>
     <div class="editor__voice-recorder">

@@ -17,6 +17,7 @@ EXTENSIONS = [
     "sane_lists",
 ]
 
+_VIDEO_SRC_RE = re.compile(r"^video-\d{3}\.mp4$")
 _ABSOLUTE_SRC_RE = re.compile(r"^([a-z]+:)?//|^/")
 
 
@@ -66,6 +67,8 @@ class _StoryImageTreeprocessor(Treeprocessor):
             else:
                 if child.tag == "img":
                     self._rewrite_src(child)
+                    if child.get("data-video"):
+                        self._as_video(child)
                 self._process(child)
                 rebuilt.append(child)
         if changed:
@@ -74,7 +77,28 @@ class _StoryImageTreeprocessor(Treeprocessor):
     def _rewrite_src(self, img):
         src = img.get("src", "")
         if src and not _ABSOLUTE_SRC_RE.match(src):
+            if _VIDEO_SRC_RE.match(src):
+                img.set("data-video", "1")
             img.set("src", f"{self.media_base}/{src}")
+
+    @staticmethod
+    def _as_video(el):
+        """F74: a story refers to its video the way it refers to a photo,
+        `![caption](video-001.mp4)`, so the markdown stays readable in any
+        editor. Here that becomes a player, with the still taken from it
+        on conversion as its poster. preload="none": a page of three
+        videos must not start downloading three of them."""
+        src = el.attrib.pop("src", "")
+        el.attrib.pop("alt", None)
+        el.attrib.pop("data-video", None)
+        el.tag = "video"
+        el.set("controls", "controls")
+        el.set("preload", "none")
+        el.set("playsinline", "playsinline")
+        el.set("class", "story__video")
+        el.set("src", src)
+        el.set("poster", src[: -len(".mp4")] + ".jpg")
+        el.text = ""
 
     def _build_figure(self, img):
         figure = etree.Element("figure")
@@ -82,6 +106,8 @@ class _StoryImageTreeprocessor(Treeprocessor):
         img_copy.set("src", img.get("src", ""))
         alt = img.get("alt", "")
         img_copy.set("alt", alt)
+        if img.get("data-video"):
+            self._as_video(img_copy)
         if alt:
             figcaption = etree.SubElement(figure, "figcaption")
             figcaption.text = alt

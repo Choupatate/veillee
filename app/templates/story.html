@@ -80,6 +80,12 @@
 </article>
 {% endblock %}
 {% block scripts %}
+{% if 'story__video' in body_html %}
+<div id="video-strings" hidden
+     data-converting="{{ _('This video is still being prepared — it will be here in a few minutes.') }}"
+     data-failed="{{ _('This video could not be converted. The original is kept safe in the story’s folder.') }}"></div>
+<script src="{{ url_for('static', filename='js/video.js') }}"></script>
+{% endif %}
 <script src="{{ url_for('static', filename='js/swipe-logic.js') }}"></script>
 <script src="{{ url_for('static', filename='js/story.js') }}"></script>
 <script src="{{ url_for('static', filename='js/memo-session.js') }}"></script>

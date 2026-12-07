@@ -90,8 +90,9 @@ def test_coming_back_to_the_page_retries_an_upload_the_freeze_cut_off():
 def test_closing_the_page_over_an_unsaved_recording_is_warned_about():
     """The browser's own warning is the last line between a recording that
     only exists in the tab and a tab that is about to stop existing."""
-    guard = EDITOR_JS.split('addEventListener("beforeunload"')[1]
-    assert "audioAtRisk" in guard.split("});")[0]
+    # One of the editor's unload guards (the video upload has its own, F74).
+    guards = [g.split("});")[0] for g in EDITOR_JS.split('addEventListener("beforeunload"')[1:]]
+    assert any("audioAtRisk" in g for g in guards)
 
 
 def test_a_failed_upload_stays_queued_rather_than_being_dropped():

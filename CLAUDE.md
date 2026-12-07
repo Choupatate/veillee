@@ -79,11 +79,11 @@ undocumented.
 - **Book, not blog.** No feeds, reactions, comment sections, or engagement
   mechanics. Restraint and typography over features.
 - Deliberately out of scope (see README's "Ideas for later"):
-  comments/reactions, RSS, email, video, encryption at rest, offline
+  comments/reactions, RSS, email, encryption at rest, offline
   support/service worker, story deletion. Don't add these speculatively —
   if one becomes worth doing, it belongs in a discussion first, not a
-  surprise PR. **This list shrinks**: accounts (F19), search and tags, and
-  a translated interface (F38) were all on it once and have shipped, so
+  surprise PR. **This list shrinks**: accounts (F19), search and tags, a
+  translated interface (F38) and video (F74) were all on it once and have shipped, so
   check the code before believing anything here is absent.
 
 ## Architecture
@@ -215,6 +215,15 @@ Data layer — pure functions, no Flask, each taking its directory explicitly
   holding each question and the SHA-256 of its one-use link token. An
   answer becomes a **draft** page (`answers` set when the question was
   about a page, F69), and the file is one of `backup.CREDENTIAL_FILENAMES`.
+- `app/video.py` — videos (F74): ffmpeg conversion to a web-playable MP4
+  (metadata dropped) and the one background thread that does it. The
+  files are `storage.py`'s (`save_video_upload`, `finish_video`,
+  `video_status`, `pending_videos`); a video waits as uploaded in its
+  story's `.incoming/` and the original is deleted only once the MP4
+  exists — keep that order. ffmpeg is a system package in the Dockerfile,
+  not a Python dependency. The upload route is the one request allowed
+  past `MAX_CONTENT_LENGTH`, by a hook that must stay registered before
+  `CSRFProtect`.
 - `app/throttle.py` — the per-IP login lockout (10 failures / 15 minutes),
   in memory and deliberately not persisted.
 - `app/jsonstore.py` — `write_json(path, data)`: the one way a sidecar JSON

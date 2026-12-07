@@ -451,6 +451,20 @@ photo as its cover, the rest under your line. Nothing is published: the
 drafts wait in Drafts for you to read, trim and publish. Photos that do not
 say when they were taken land on today's card, which tells you so.
 
+### Videos
+
+In the story editor, *Add a video* puts a video into the story, up to 1 GB
+each. The server converts it so that it plays on every phone and computer
+(an iPhone's video otherwise often won't play on Android or Windows) and
+removes the location phones record inside the file. That takes a few
+minutes, during which the story page says the video is being prepared; it
+appears by itself when it is ready. The original is only deleted once the
+converted copy exists.
+
+Converting needs **ffmpeg** on the server. The Docker image includes it; if
+you run Veillée from a checkout, install it (`apt install ffmpeg`,
+`brew install ffmpeg`) or the Video section simply doesn't appear.
+
 ### Taking a photo in the app
 
 Anywhere you can add a photo — the Instant form, the story editor's
@@ -1271,7 +1285,7 @@ kept, only the re-encoded copy.
 
 ## Ideas for later
 
-Out of scope, deliberately: comments/reactions, RSS, email, video,
+Out of scope, deliberately: comments/reactions, RSS, email,
 encryption at rest, offline support (no service worker — see "Home-screen
 install" above), and story deletion. If any of these become worth doing,
 they belong here first, not as a surprise addition.
