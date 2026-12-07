@@ -752,10 +752,22 @@ def new_story():
     authors = settings.book("AUTHORS") or []
     prompt_list = prompts.load_prompts(current_app.config["STORIES_DIR"])
     initial_prompt = random.choice(prompt_list) if prompt_list else None
+    # F69: `?answers=<id>` starts another voice's memory of that page — dated
+    # the same day so it sits beside it, and kept to the same people, so an
+    # answer cannot carry a scoped page's story further than the page went.
+    # Anything that is not a page this reader can read starts a plain story.
+    answering = None
+    answers_id = request.args.get("answers", "")
+    if answers_id and storage.is_valid_story_id(answers_id):
+        answering = next(
+            (s for s in readable_stories(visible_stories()) if s.id == answers_id),
+            None,
+        )
     return render_template(
-        "editor.html", story=None, today=date.today(), authors=authors,
-        prompts=prompt_list, initial_prompt=initial_prompt, memos=[],
+        "editor.html", story=None, today=answering.date if answering else date.today(),
+        authors=authors, prompts=prompt_list, initial_prompt=initial_prompt, memos=[],
         all_people=other_people_refs(), all_groups=available_groups(),
+        answering=answering,
     )
 
 

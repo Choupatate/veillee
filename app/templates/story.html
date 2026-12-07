@@ -32,6 +32,23 @@
     {% endfor %}
   </section>
   {% endif %}
+  {# F69: the other voices that remember this page. #}
+  {% set answers = answers_to(story) %}
+  {% if answers or (session.get('authed') and not story.draft and not story.archived) %}
+  <section class="story__voices" aria-labelledby="story-voices-heading">
+    {% if answers %}
+    <h2 class="story__voices-heading" id="story-voices-heading">{{ _("Remembered too") }}</h2>
+    <ul class="story__voices-list">
+      {% for a in answers %}
+      <li><a href="{{ url_for('pages.story', story_id=a.id) }}">{{ a.title }}</a>{% if a.author %} <span class="story__voices-author">&middot; {{ a.author }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if session.get('authed') and not story.draft and not story.archived %}
+    <a class="story__answer-link" {% if not answers %}id="story-voices-heading" {% endif %}href="{{ url_for('pages.new_story', answers=story.id) }}">{{ _("Add your memory of this") }} &rsaquo;</a>
+    {% endif %}
+  </section>
+  {% endif %}
   <footer class="story__footer">
     <nav class="story__pagenav" aria-label="{{ _('Story navigation') }}">
       {% if prev_story %}

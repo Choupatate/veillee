@@ -769,6 +769,15 @@ beside the search box shows only those. Like "new since your last visit",
 it is remembered by your own browser and nobody else can see it, so it is
 per device.
 
+### Another voice on the same page
+
+At the bottom of every page: *Add your memory of this*. It starts a new page
+— dated the same day, kept to the same people — for somebody else's memory
+of what happened. The new page says *In answer to …* under its title, and
+the page it answers lists it under *Remembered too*. It is a page of the
+book, not a comment: it has its own author, its own photos, and its own
+place in the timeline, right after the page it answers.
+
 ### Opening a page at random
 
 "Open a page at random" on the timeline, and "At random" on every story

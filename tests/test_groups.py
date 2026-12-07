@@ -107,46 +107,8 @@ def test_a_malformed_audience_key_is_ignored_not_fatal(stories_dir):
 # The leak perimeter
 
 
-@pytest.fixture
-def scoped_app(app_factory):
-    """A book with one public story, one scoped to "just us", an admin who
-    is NOT in that group, and a family member who is."""
-    app = app_factory(ACCOUNTS_ENABLED=True)
-    stories_dir = app.config["STORIES_DIR"]
-    people_dir = storage.people_dir(stories_dir)
-    people_dir.mkdir(parents=True, exist_ok=True)
-
-    admin_slug = people.create_person(people_dir, "Papa")
-    member_slug = people.create_person(people_dir, "Maman")
-    accounts.create_account(people_dir, admin_slug, "papa", "hunter22", "admin")
-    accounts.create_account(people_dir, member_slug, "maman", "hunter22", "family")
-
-    groups.create_group(stories_dir, "Just us", members=[member_slug])
-
-    app.config["PUBLIC_ID"] = storage.create_story(
-        stories_dir, "A day out", date(2026, 1, 1), "public body", author="Papa"
-    )
-    app.config["SCOPED_ID"] = storage.create_story(
-        stories_dir, "The secret", date(2026, 2, 1), "scoped body",
-        author="Maman", audience=["just-us"], milestone="First word",
-    )
-    return app
-
-
-@pytest.fixture
-def outsider(scoped_app):
-    """The admin, who is deliberately not in the group — F40's values call
-    is that managing groups grants no reading privilege."""
-    client = scoped_app.test_client()
-    _login(client, "papa", "hunter22")
-    return client
-
-
-@pytest.fixture
-def insider(scoped_app):
-    client = scoped_app.test_client()
-    _login(client, "maman", "hunter22")
-    return client
+# `scoped_app`, `outsider` and `insider` live in conftest.py: F69's answers
+# are held to the same audience rules and reuse them.
 
 
 # Every page that lists or renders stories without naming one in its URL.

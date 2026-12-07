@@ -87,6 +87,9 @@ class Story:
     # `date` is the day the memory is about. None on a draft, and on a
     # story written before F67 existed (callers fall back to `created`).
     published: Optional[datetime] = None
+    # The story this one answers (F69): another voice's memory of the same
+    # thing. Set once at creation and carried over, like `kind`.
+    answers: Optional[str] = None
 
     def __post_init__(self):
         if self.people is None:
@@ -188,7 +191,20 @@ def _parse_post(story_id: str, post: frontmatter.Post, include_body: bool) -> St
         milestone=_parse_milestone(metadata.get("milestone")),
         audience=parse_string_list(metadata.get("audience")),
         published=None if metadata.get("draft") is True else published,
+        answers=_parse_answers(metadata.get("answers"), story_id),
     )
+
+
+def _parse_answers(value, own_id: str) -> Optional[str]:
+    """Tolerant parsing of `answers` (F69): a story id, or None. A value
+    that is not a valid id — or names the story itself — is dropped rather
+    than raised (files outlive edits)."""
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if not is_valid_story_id(value) or value == own_id:
+        return None
+    return value
 
 
 def _parse_datetime(value) -> Optional[datetime]:
@@ -341,7 +357,8 @@ def _write_index(stories_dir, story_id: str, title: str, story_date: date_cls,
                   kind: str = "story", people: Optional[list] = None,
                   tags: Optional[list] = None, sources: Optional[list] = None,
                   milestone: Optional[str] = None, audience: Optional[list] = None,
-                  published: Optional[datetime] = None) -> None:
+                  published: Optional[datetime] = None,
+                  answers: Optional[str] = None) -> None:
     post = frontmatter.Post(body)
     post["title"] = title
     post["date"] = story_date.isoformat()
@@ -371,6 +388,8 @@ def _write_index(stories_dir, story_id: str, title: str, story_date: date_cls,
         post["milestone"] = milestone
     if audience:
         post["audience"] = audience
+    if answers:
+        post["answers"] = answers
     index_path = Path(stories_dir) / story_id / "index.md"
     tmp_path = index_path.with_suffix(".md.tmp")
     tmp_path.write_text(frontmatter.dumps(post) + "\n", encoding="utf-8")
@@ -382,11 +401,12 @@ def create_story(stories_dir, title: str, story_date: date_cls, body: str = "",
                   unlock: Optional[date_cls] = None, archived: bool = False,
                   kind: str = "story", people: Optional[list] = None,
                   tags: Optional[list] = None, sources: Optional[list] = None,
-                  milestone: Optional[str] = None, audience: Optional[list] = None) -> str:
+                  milestone: Optional[str] = None, audience: Optional[list] = None,
+                  answers: Optional[str] = None) -> str:
     """Create a new story folder, returning its story_id (the folder name).
 
-    On slug collision, append -2, -3, ... to the slug. `kind` is set once
-    here and never changes afterwards (see save_story).
+    On slug collision, append -2, -3, ... to the slug. `kind` and `answers`
+    are set once here and never change afterwards (see save_story).
     """
     stories_dir = Path(stories_dir)
     slug = slugify(title)
@@ -403,7 +423,7 @@ def create_story(stories_dir, title: str, story_date: date_cls, body: str = "",
     _write_index(stories_dir, story_id, title, story_date, now, now, None, body, author=author,
                  draft=draft, unlock=unlock, archived=archived, kind=kind,
                  people=people, tags=tags, sources=sources, milestone=milestone,
-                 audience=audience, published=None if draft else now)
+                 audience=audience, published=None if draft else now, answers=answers)
     return story_id
 
 
@@ -463,7 +483,8 @@ def save_story(stories_dir, story_id: str, title: str, story_date: date_cls,
     _write_index(stories_dir, story_id, title, story_date, created, now, cover, body,
                  author=author, draft=draft, unlock=unlock, archived=archived,
                  kind=existing.kind, people=people, tags=tags, sources=sources,
-                 milestone=milestone, audience=audience, published=published)
+                 milestone=milestone, audience=audience, published=published,
+                 answers=existing.answers)
 
 
 # --- .versions/: every save keeps the one before it ---------------------------

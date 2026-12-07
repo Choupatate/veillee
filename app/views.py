@@ -283,3 +283,28 @@ def arrival_seconds(story) -> int:
     moment = timeline.arrived(story)
     return int(moment.timestamp()) if moment else 0
 
+
+# --- F69: a page answered by another page --------------------------------------
+
+
+def _readable_by_id() -> dict:
+    """The viewer's readable stories by id, once per request — the answer
+    links on a page (and on every page of the book view) are looked up here
+    rather than by reloading the story list for each one."""
+    if "readable_by_id" not in g.__dict__:
+        g.readable_by_id = {s.id: s for s in timeline.readable_stories(visible_stories())}
+    return g.readable_by_id
+
+
+def answered_story(story):
+    """The page `story` answers, if the viewer can read it, else None — an
+    answer to a story kept from you says nothing about what it answers."""
+    if not getattr(story, "answers", None):
+        return None
+    return _readable_by_id().get(story.answers)
+
+
+def answers_to(story) -> list:
+    """The readable pages that answer `story`, in the book's order."""
+    return [s for s in _readable_by_id().values() if s.answers == story.id]
+

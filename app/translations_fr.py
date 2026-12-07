@@ -1101,4 +1101,9 @@ TRANSLATIONS_FR = {
     "Only the pages you keep. They are kept on this device, and nobody else sees them.":
         "Seulement les pages que vous gardez. Elles sont gardées sur cet appareil, "
         "et personne d'autre ne les voit.",
+    # F69: answering a page with a page.
+    "In answer to": "En réponse à",
+    "Remembered too": "D'autres s'en souviennent",
+    "Add your memory of this": "Ajouter votre souvenir",
+    "Your memory of": "Votre souvenir de",
 }

@@ -827,6 +827,8 @@
     if (sourcesListEl) payload.sources = getSources();
     if (unionsListEl) payload.unions = getUnions();
     if (audiencePicker) payload.audience = audiencePicker.getSelected();
+    // F69: set once, on create; the server ignores it on an update.
+    if (form.dataset.answers) payload.answers = form.dataset.answers;
     return payload;
   }
 
@@ -1266,7 +1268,8 @@
   // folder is named after the date and never renamed. Any other time, a
   // photo with a different date only offers it. Story editor only: the
   // person editor has no #story-date.
-  var dateChosen = !!storyId;
+  // An answer (F69) starts on the date of the page it answers, on purpose.
+  var dateChosen = !!storyId || !!form.dataset.answers;
   var dateNote = { adopt: function () {}, offer: function () {}, clear: function () {} };
   if (dateInput && window.PhotoDate) {
     dateNote = window.PhotoDate.dateNote(

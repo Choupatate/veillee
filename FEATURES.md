@@ -172,6 +172,10 @@ complete rather than merely intended to be.
 - **F68** — Pages I keep: a ribbon on any story page keeps it for its
   reader alone, and the timeline can show only those — remembered by the
   reader's browser, like F67, and never by the book
+- **F69** — Answering a page with a page: "Add your memory of this" under
+  any page starts another voice's memory of the same day, linked both ways
+  — a second page in the book rather than a comment under the first, held
+  to the first page's audience
 
 # Feature spec — F1: Authors ("two voices, one book")
 
@@ -9431,3 +9435,89 @@ browser; keeping a page from its story page, and a second one, survived a
 reload; the timeline's toggle read "Mes pages gardées 2", showed exactly
 those two, narrowed to one with "snow" in the search box, and brought all
 six back when switched off. No console errors.
+
+## F69. Answering a page with a page
+
+A family remembers the same afternoon differently, and the other memories
+are the ones that make a page come alive: the parent who wrote *First bike
+ride* was running behind the bike; the grandmother was on the bench. The
+book had no place for her side of it. A comment box would have been one —
+and comments are on the list of things this book has decided against,
+because they turn a page into a thread and a reader into a respondent.
+
+So an answer is not a comment. It is **a page of its own**, written in the
+same editor, by its own author, dated the day it is about, and linked to
+the page it answers both ways.
+
+### What it does
+
+- **Under every page of the book** (not a draft, not archived), a card:
+  *Add your memory of this ›*. It opens the editor with a line at the top —
+  *"Your memory of First bike ride · Papa"* — the date set to that page's
+  date, and the audience chips set to that page's audience.
+- **On the answering page**, under its title: *"In answer to First bike
+  ride · Papa"*, linking back. Through `_story_article.html`, so the book
+  view, an evening and the story page all say it.
+- **On the page answered**, the same card lists them first: *Remembered
+  too* — each answer's title and author.
+- In the timeline, the reading order, the book and the EPUB an answer is
+  simply the next page: same date, written later, so it sits right after
+  the page it answers.
+
+### Design
+
+- **One frontmatter key**, `answers: <story id>`, set at creation and
+  carried through every save like `kind` (an update that sends a different
+  one changes nothing). A hand-edited value that is not a valid id, or
+  that names the story itself, is ignored. A backup restored without the
+  page it answers just shows no link: the answer is still a whole page.
+- **Only a page of the book can be answered.** `POST /api/stories` checks
+  the target through `_readable_story_or_error` — so a story scoped away
+  from the writer is "not found" — and refuses a draft, a sealed letter or
+  an archived story with a 400. `/new?answers=` with anything else starts
+  an ordinary story and says nothing about what was asked for.
+- **An answer never carries a scoped page further than the page went.**
+  Three things together: the editor starts an answer kept to the same
+  group; the "In answer to" line is shown only to readers who may read the
+  page it names (`views.answered_story` looks it up among the viewer's own
+  readable stories); and the "Remembered too" list is built the same way.
+  If an insider deliberately makes their answer public, an outsider sees
+  that answer — it is theirs to share — and not a word about, or a link
+  to, the page it answers. A test walks exactly that.
+- **One lookup per request.** `views._readable_by_id` memoizes the viewer's
+  readable stories on `g`, so the book view, which renders every page
+  through the same partial, does not reload the story list once per
+  answer.
+- **Dated like the page it answers, on purpose.** F66 lets a photo's date
+  replace an untouched date field; in an answer the date was chosen for
+  the writer, so a photo only offers its own.
+
+### Scope cuts
+
+- **No answers to answers shown as a thread.** An answer can itself be
+  answered, and links one step each way; nothing indents, nests or counts.
+- **Not for write links (F19) yet.** A delegated writer writes one page
+  they were invited to write; F70 is the way to ask someone for a memory.
+- **No "answered" marker on the timeline.** Answers already sit right
+  after the page they answer.
+
+### Tests
+
+`tests/test_answers.py` (31): the key on disk and carried through a save,
+an ordinary story with none, hand-edited junk and a self-reference
+ignored; the API creating one, an update unable to change it, missing,
+draft, sealed, archived and junk targets refused with nothing written, a
+non-string refused; the two-way links, a draft answer not listed, the
+invitation on every page but a draft's, the editor starting on the page's
+date with its banner, bad parameters starting a plain story, the book
+view, French; and F40 — an outsider can neither answer a scoped page nor
+learn its title by starting to, an insider's answer starts kept to the
+same group, and a public answer to a scoped page names nothing to an
+outsider. `scoped_app`, `outsider` and `insider` moved from
+`test_groups.py` to `conftest.py` so both files use one book.
+
+Verified in headless Chromium at 390px: from *First bike ride*, the card
+opened the editor dated 18 June 2023 under "Your memory of First bike ride
+· Papa"; saving landed on the new page with "In answer to First bike ride ·
+Papa", and the original then listed it under "Remembered too". No console
+errors.

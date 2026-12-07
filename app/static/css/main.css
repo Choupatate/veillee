@@ -94,6 +94,62 @@ html, body {
   color: var(--color-text-dim);
 }
 
+/* F69: a page answered by another page. */
+.story__answering,
+.editor__answering {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-text-dim);
+}
+
+.editor__answering {
+  margin: 0 0 0.75rem;
+}
+
+.story__voices {
+  margin: 2.5rem 0 0;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-bg-raised);
+  border-radius: 0 0.4rem 0.4rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+}
+
+.story__voices-heading {
+  margin: 0 0 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-text-dim);
+}
+
+.story__voices-list {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.story__voices-list li {
+  padding: 0.25rem 0;
+}
+
+.story__voices-list a {
+  color: var(--color-text);
+}
+
+.story__voices-author {
+  color: var(--color-text-dim);
+}
+
+.story__answer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent);
+}
+
 /* ---------------------------------------------------------------------- */
 /* F17: hand-drawn visual identity ("le style du ranch")                   */
 /*                                                                          */

@@ -305,6 +305,9 @@ def create_app(test_config=None):
     # F67: what a timeline or story page tells visit.js.
     app.jinja_env.globals["visit_data"] = views.visit_data
     app.jinja_env.globals["arrival_seconds"] = views.arrival_seconds
+    # F69: the page a story answers, and the pages answering it.
+    app.jinja_env.globals["answered_story"] = views.answered_story
+    app.jinja_env.globals["answers_to"] = views.answers_to
     app.jinja_env.globals["_"] = i18n._
     app.jinja_env.globals["_n"] = i18n._n
     app.jinja_env.globals["LANGUAGES"] = i18n.LANGUAGES

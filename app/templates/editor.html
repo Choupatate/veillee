@@ -12,8 +12,16 @@
       data-update-url-template="{{ url_for('api.update_story', story_id='__ID__') }}"
       data-image-url-template="{{ url_for('api.upload_image', story_id='__ID__') }}"
       data-media-url-template="{{ url_for('pages.story_media', story_id='__ID__', filename='__FILENAME__') }}"
+      {% if answering %}data-answers="{{ answering.id }}"{% endif %}
       data-redirect-template="{{ url_for('pages.story', story_id='__ID__') }}"
       data-edit-url-template="{{ url_for('pages.edit_story', story_id='__ID__') }}">
+  {% if answering %}
+  {# F69: whose page this one answers, so the writer knows what they are
+     adding to — and that it will be dated and kept like that page. #}
+  <p class="editor__answering">
+    {{ _("Your memory of") }} <a href="{{ url_for('pages.story', story_id=answering.id) }}">{{ answering.title }}</a>{% if answering.author %} &middot; {{ answering.author }}{% endif %}
+  </p>
+  {% endif %}
   <input class="editor__title" id="story-title" name="title" type="text"
          placeholder="{{ _('Untitled') }}" value="{{ story.title if story else '' }}" required>
   <div class="editor__date-row">
@@ -45,7 +53,7 @@
   </fieldset>
   {% endif %}
   {% if all_groups %}
-  {{ macros.audience_picker(all_groups, story.audience if story else []) }}
+  {{ macros.audience_picker(all_groups, story.audience if story else (answering.audience if answering else [])) }}
   {% endif %}
   <div class="editor__toolrow" id="editor-toolrow">
     {% if authors and not config.ACCOUNTS_ENABLED %}
