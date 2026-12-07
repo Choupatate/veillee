@@ -508,6 +508,35 @@ TRANSLATIONS_FR = {
     "A sealed letter from {author}": "Une lettre scellée de {author}",
     "It opens on {date}.": "Elle s'ouvre le {date}.",
 
+    # --- an evening, reading the book together (F64) ------------------------
+    "Read together tonight": "Lire ensemble ce soir",
+    "Tonight, by the fire": "Ce soir, au coin du feu",
+    "{n} page for tonight.": "{n} page pour ce soir.",
+    "{n} pages for tonight.": "{n} pages pour ce soir.",
+    "Gather round: one reads aloud, the others listen.":
+        "Approchez-vous : l'un lit à voix haute, les autres écoutent.",
+    "Open the book": "Ouvrir le livre",
+    "Another evening": "Une autre veillée",
+    "{n} year ago today": "Il y a {n} an aujourd'hui",
+    "{n} years ago today": "Il y a {n} ans aujourd'hui",
+    "A sealed letter, opened on {date}": "Une lettre scellée, ouverte le {date}",
+    "Page {n} of {total}": "Page {n} sur {total}",
+    "Full screen": "Plein écran",
+    "Turning the pages": "Tourner les pages",
+    "Previous page": "Page précédente",
+    "Next page": "Page suivante",
+    "Tonight's pages": "Les pages de ce soir",
+    "Close the book": "Refermer le livre",
+    "Goodnight": "Bonne nuit",
+    "The fire is low and the book is closed. Everything in it will still be "
+    "here next time.":
+        "Le feu baisse et le livre est refermé. Tout ce qu'il contient sera "
+        "encore là la prochaine fois.",
+    "Nothing to read together yet": "Rien à lire ensemble pour l'instant",
+    "Once the book has a story or two, this is where an evening begins.":
+        "Quand le livre aura une histoire ou deux, c'est ici que commencera "
+        "la veillée.",
+
     # --- drafts / archived --------------------------------------------------
     "Drafts": "Brouillons",
     "No drafts right now.": "Aucun brouillon pour l'instant.",
@@ -808,6 +837,16 @@ TRANSLATIONS_FR = {
         "jour-là une année plus tôt quand il y a une correspondance.",
     "One page from the past, unannounced.":
         "Une page du passé, sans prévenir.",
+    "Evening": "Veillée",
+    "A handful of pages to read aloud together, one story to a screen: what "
+    "happened on this day, a letter that has just opened, a few more at "
+    "random. Every screen that opens it on the same day gets the same "
+    "evening; “Another evening” deals a different one.":
+        "Quelques pages à lire ensemble à voix haute, une histoire par "
+        "écran : ce qui s'est passé ce jour-là, une lettre tout juste "
+        "ouverte, quelques autres au hasard. Le même jour, chaque écran qui "
+        "l'ouvre trouve la même veillée ; « Une autre veillée » en propose "
+        "une autre.",
     "Every milestone, in the order it happened.":
         "Toutes les premières fois, dans l'ordre où elles sont arrivées.",
     "The story photo nearest each birthday, year beside year (needs the "
@@ -983,6 +1022,7 @@ TRANSLATIONS_FR = {
     # --- strings only static/js/i18n.js reads (see i18n.py's JS_STRINGS) ---
     "Turn the firelight off": "Éteindre la lueur du feu",
     "Turn the firelight on": "Allumer la lueur du feu",
+    "Leave full screen": "Quitter le plein écran",
     "Close": "Fermer",
     "Flip": "Changer",
     "Switch camera": "Changer de caméra",

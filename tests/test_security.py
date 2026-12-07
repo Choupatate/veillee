@@ -79,7 +79,10 @@ def test_no_inline_scripts_anywhere(auth_client, client, stories_dir):
     render a dead script block. The theme boot deliberately moved to
     static/js/theme-boot.js for this."""
     story_id = storage.create_story(stories_dir, "A day out", date(2026, 3, 1), "body")
-    for path in ("/", f"/story/{story_id}", "/new", "/book", "/people", "/help"):
+    for path in (
+        "/", f"/story/{story_id}", "/new", "/book", "/people", "/help",
+        "/evening", "/evening/1", "/evening/2",
+    ):
         html = auth_client.get(path).data.decode()
         assert "<script>" not in html, path
     assert "<script>" not in client.get("/login").data.decode()
@@ -188,6 +191,7 @@ _SAMPLE_ARGS = {
     "link_id": "0123456789abcdef",
     "version_id": "20260101-000000",
     "token": "not-a-real-token",
+    "n": 1,
 }
 
 

@@ -84,3 +84,16 @@
          id="admin-new-person-name" placeholder="{{ _('Name, if creating a new person') }}">
 </fieldset>
 {% endmacro %}
+
+{# F64: why a story is in tonight's evening, from timeline.evening_reason —
+   "8 years ago today", "a sealed letter, opened on…", or just its date for
+   a page drawn at random. #}
+{% macro evening_reason(story, reason) %}
+{%- if reason[0] == "on-this-day" -%}
+{{ _n("{n} year ago today", "{n} years ago today", reason[1]) }}
+{%- elif reason[0] == "letter" -%}
+{{ _("A sealed letter, opened on {date}", date=reason[1]|longdate) }}
+{%- else -%}
+{{ story.date|longdate }}
+{%- endif -%}
+{% endmacro %}

@@ -1,4 +1,4 @@
-"""Reading a list of stories as a timeline (F5, F28, F29, F30, F58).
+"""Reading a list of stories as a timeline (F5, F28, F29, F30, F58, F64).
 
 Pure functions over `list[storage.Story]` and a date — no filesystem, no
 Flask, nothing to set up to test. They lived in `storage.py`, whose own
@@ -14,7 +14,8 @@ built on. It is not an access-control gate — audience scoping is
 functions are always given a list that has already been through it.
 """
 
-from datetime import date, datetime
+import hashlib
+from datetime import date, datetime, timedelta
 from typing import Optional
 
 from . import dates, storage
@@ -146,3 +147,126 @@ def on_this_day(stories: list[storage.Story], today: Optional[date] = None) -> l
             matches.append(s)
     matches.sort(key=lambda s: s.date.year, reverse=True)
     return matches[:3]
+
+
+# --- an evening: reading the book together (F64) ------------------------------
+
+#: How many stories one evening holds: enough to be an occasion, few
+#: enough to end before the youngest listener does.
+EVENING_PAGES = 5
+
+#: A sealed letter opened at most this many days ago is still news, and
+#: earns its place in an evening ahead of the pages chosen at random.
+EVENING_LETTER_DAYS = 30
+
+
+def recently_unsealed(stories: list[storage.Story], today: Optional[date] = None,
+                      days: int = EVENING_LETTER_DAYS) -> list[storage.Story]:
+    """Readable stories whose seal lifted in the last `days` days, today
+    and the day `days` ago both included, most recently opened first
+    (FEATURES.md F64). A letter still sealed is not readable and never
+    appears; neither does an ordinary story, which has no `unlock`."""
+    if today is None:
+        today = date.today()
+    letters = [
+        s for s in readable_stories(stories, today)
+        if s.unlock is not None and (today - s.unlock).days <= days
+    ]
+    letters.sort(key=lambda s: s.unlock, reverse=True)
+    return letters
+
+
+def evening_day(asked: Optional[date], today: date) -> date:
+    """The date an evening is read on: `asked` — the `day` an evening's own
+    links carry — when it is today or yesterday, otherwise `today`
+    (FEATURES.md F64).
+
+    Carried at all so that an evening begun at a quarter to midnight keeps
+    its programme when page three is opened at ten past: without it the
+    date changes under the family's feet, and with it every page after the
+    stroke would be drawn from a different evening.
+
+    **Never later than `today`.** This date is also the one
+    `readable_stories` unseals letters by, so believing a future one would
+    open a sealed letter early for anyone willing to edit a URL. An earlier
+    date only ever keeps more of them shut."""
+    if asked is not None and today - timedelta(days=1) <= asked <= today:
+        return asked
+    return today
+
+
+def _evening_order(stories: list[storage.Story], today: date) -> list[storage.Story]:
+    """`stories` shuffled by a hash of the date and each story's id.
+
+    Not `random.shuffle`: Python promises the sequence of `random()` for a
+    seed, not the algorithm `shuffle` builds on it, and an evening's
+    programme must not change because the interpreter did. Hashing per
+    story has a second virtue — writing a new story slots it into the
+    order without reshuffling everyone else's."""
+    salt = today.isoformat()
+    return sorted(stories, key=lambda s: hashlib.sha256(f"{salt}/{s.id}".encode()).digest())
+
+
+def evening_programme(stories: list[storage.Story], today: Optional[date] = None,
+                      seed: int = 0) -> list[storage.Story]:
+    """Tonight's pages, in the order they are read (FEATURES.md F64).
+
+    Up to `EVENING_PAGES` readable stories — instants never, since turning
+    pages is for stories (F13), and nothing a draft, an archive or a seal
+    keeps out of `readable_stories` either:
+
+    1. what happened on this day in an earlier year, newest first, as many
+       as `on_this_day` gives (three at most);
+    2. sealed letters opened in the last `EVENING_LETTER_DAYS` days, most
+       recently opened first;
+    3. the rest of the evening drawn from everything else, then put in
+       date order so the evening ends nearer now than it began.
+
+    Deterministic for `(today, seed)`, which is what lets every page of an
+    evening be its own URL. Only the third part depends on `seed`: the
+    remaining stories are shuffled by date alone, and each seed takes the
+    next window of that shuffle. So "another evening" (`seed + 1`) is a
+    different evening whenever there is anything left to choose between,
+    and keeps offering stories not seen yet tonight until it has been all
+    the way round the book.
+
+    `stories` must already have been through the audience gate
+    (`views.visible_stories`); this decides what is read tonight, not who
+    may read it.
+    """
+    if today is None:
+        today = date.today()
+    pool = [s for s in readable_stories(stories, today) if s.kind == "story"]
+
+    chosen, taken = [], set()
+    for s in on_this_day(pool, today) + recently_unsealed(pool, today):
+        if s.id not in taken and len(chosen) < EVENING_PAGES:
+            chosen.append(s)
+            taken.add(s.id)
+
+    room = EVENING_PAGES - len(chosen)
+    rest = [s for s in _evening_order(pool, today) if s.id not in taken]
+    if room <= 0 or not rest:
+        return chosen
+    if len(rest) <= room:
+        fill = rest
+    else:
+        start = (seed * room) % len(rest)
+        fill = [rest[(start + i) % len(rest)] for i in range(room)]
+    fill.sort(key=lambda s: (s.date, s.created or datetime.min))
+    return chosen + fill
+
+
+def evening_reason(story: storage.Story, today: Optional[date] = None):
+    """Why `story` is in tonight's programme, as `(kind, value)`: a page
+    from this day `("on-this-day", years ago)`, a letter opened lately
+    `("letter", the day it opened)`, or `(None, None)` for one drawn at
+    random (FEATURES.md F64). Read off the story rather than remembered
+    from the programme, so it can never claim a reason that isn't true."""
+    if today is None:
+        today = date.today()
+    if story.date.year < today.year and dates.same_day_of_year(story.date, today):
+        return "on-this-day", today.year - story.date.year
+    if story.unlock is not None and 0 <= (today - story.unlock).days <= EVENING_LETTER_DAYS:
+        return "letter", story.unlock
+    return None, None

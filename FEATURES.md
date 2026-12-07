@@ -156,6 +156,9 @@ complete rather than merely intended to be.
 - **F63** — The install page: written for someone who can paste a command
   but not read a stack trace, and honest about CGNAT being a dead end
   rather than something they configured wrong
+- **F64** — An evening: the book read aloud together, one story to a
+  screen — this day in earlier years, a letter just opened, a few more at
+  random — and the same evening on every screen that opens it that day
 
 # Feature spec — F1: Authors ("two voices, one book")
 
@@ -8861,3 +8864,232 @@ was on and curl carried no token, which made the *next* step look like a
 passing result when nothing had been claimed at all. Worth recording as the
 shape of the mistake: a verification that fails silently upstream and
 succeeds downstream is worse than no verification.
+
+## F64. An evening
+
+F54 named the app after an occasion and then admitted it had none:
+
+> a veillée is an *occasion*, and the app has none. It has days (a story
+> is dated to one), months (the almanac) and years (Growing up), but no
+> evening — no moment when the family is together with the book rather
+> than each alone with it.
+
+Every way into the book so far was built for one reader holding one
+phone. The timeline scrolls, a story page is read with a thumb, and "Open
+a page at random" (F15) drops you on one story and leaves you there. An
+evening is the other shape — a few people on a sofa, one screen, somebody
+reading aloud — and it needs three things none of those have: a beginning
+and an end, type big enough to read from across a room, and a way to turn
+the page that is not a link at the bottom of a long scroll.
+
+`/evening` is that: an opening card listing tonight's pages, one story to
+a screen, and a goodnight after the last.
+
+### What goes into an evening
+
+`timeline.evening_programme(stories, today, seed)`, a pure function beside
+the other date maths, chooses at most five stories (`EVENING_PAGES`), in
+this order:
+
+1. **This day in earlier years** — `on_this_day` (F5) exactly as the
+   timeline has it: up to three, newest first, Feb 29 read on Mar 1.
+2. **A letter just opened** — a sealed letter (F4) whose unlock date fell
+   in the last 30 days (`EVENING_LETTER_DAYS`, both ends included), most
+   recently opened first. A letter that waited years is the one story in
+   the book written to be read on an occasion; for a month after it opens,
+   an evening reads it before anything drawn at random.
+3. **A few more at random**, to fill the five.
+
+Stories only. `readable_stories` already keeps drafts, sealed letters and
+archived stories out; instants (F13) are left out too, for the reason
+`/random` skips them — a photograph and a line is not a page anyone reads
+aloud. A story that qualifies twice (a letter that opened on its own
+anniversary) is read once.
+
+The list it is handed is `views.visible_stories()` and nothing else, so a
+story kept to a group (F40) is in the evening of the people who can read
+it and in nobody else's. The routes add nothing to `test_groups.py`'s
+ratchet: the opening card and every turn are computed from the gated list,
+and the one story a page reads in full is fetched with `get_story_or_404`,
+which 404s what the reader may not see. `/evening` is in that file's
+`LISTING_URLS` now, and `test_evening.py` walks every page of five
+different evenings as someone outside the group.
+
+### The same evening on every screen
+
+The obvious pick — a fresh random choice per request — is wrong in the
+one case that matters: the opening card lists five stories, someone taps
+"Open the book", and page 1 has to be the first of *those five*, not of
+five new ones. A family reading on the tablet while someone follows on a
+phone should be on the same page too.
+
+So an evening is a function of the day and a seed, and nothing is stored.
+The stories not already placed by rules 1 and 2 are put in an order fixed
+for the day — sorted by a SHA-256 of the date and the story's id, so it
+does not depend on the order they were listed in, and is different
+tomorrow — and seed *n* takes the *n*-th run of free places through that
+order, wrapping round at the end. Seed 0 is tonight's evening.
+**"Another evening"** on the opening card adds one, and because the runs
+follow each other, asking again reads stories not yet read tonight until
+the book runs out of them (ten free stories, five free places: seeds 0 and
+1 read all ten between them). The link only appears when the next seed
+would actually change something — a book of four stories has one evening,
+and a button that deals it again would be a button that does nothing.
+
+The drawn stories are then read in date order rather than the order they
+were drawn in. An evening that goes 2021, 2019, 2024 feels like being
+thrown around; one that moves forward feels like a book.
+
+Every link inside an evening carries `?seed=…&day=…`. `seed` is a small
+counter, not a secret; anything outside `0 ≤ seed < 1,000,000` or not a
+number is treated as 0. `day` is for midnight: an evening begun at 23:50
+must not change under the reader's thumb at 00:00, so the date it was
+opened on travels with it. It is honoured only if it is today or
+yesterday, and **never a day still to come** — `day` is a URL anyone can
+edit, and the evening's date is also the date sealed letters are unsealed
+against. Tomorrow's date in the address is read as today, and
+`test_a_day_still_to_come_opens_no_letter` walks the pages to make sure a
+letter due tomorrow stays shut.
+
+### The pages
+
+- **`/evening`** — the opening card: how many pages there are and the
+  list of them, each saying why it is there tonight ("4 years ago today",
+  "A sealed letter, opened on …", or simply its date). "Open the book",
+  "Another evening" when there is one, and the way back to the timeline.
+- **`/evening/<n>`** — page *n*: the story as its own page shows it
+  (`_story_article.html`, so the date, the child's age at the time when
+  the book knows the birth date, the title, the "Kept to" marker of a
+  scoped story, the cover and every photo, the whole text), its voice
+  memos as plain `<audio controls>` that wait to be pressed —
+  `preload="none"` and no autoplay, because a memo that starts by itself
+  in a quiet room is a fright — and two wide links, back and on. Page 1's
+  "back" is the opening card; the last page's "on" is "Close the book".
+- **`/evening/<total + 1>`** — goodnight: *"The fire is low and the book
+  is closed. Everything in it will still be here next time."*
+
+Any other `n` — 0, past the goodnight, a page of an evening that has
+since grown shorter — redirects to the opening card with the same seed and
+day rather than 404ing; a link kept from last night should land somewhere
+kind. A book with nothing readable in it gets the empty chest and a
+sentence instead of an opening card.
+
+Every page works without JavaScript, since the ways on and back are links,
+and where the browser can, F55's cross-document view transition already
+makes following one a page turn rather than a blink. The text is set larger than on the story page —
+`clamp()`ed from 1.25rem to 1.625rem, the title up to 3.5rem — because
+whoever reads holds the phone out to show the pictures, and the listeners
+are further away still. Photos may grow past the text column, up to 60rem
+or the width of the window, and 85 % of its height — except on
+manuscript, where the story is a sheet of paper on a desk and a photo
+wider than the sheet hung off both its edges; there it stays on the page. The navigation bar dims as it
+does on a story page, and that is the only chrome that changes: an evening
+is a way of reading the book, not a mode. The firelight (F44) is left
+exactly as the reader set it — the evening is the obvious place for it,
+which is why it should be their choice and not the app's.
+
+The author's colour dot is hidden on an evening page. The story page
+colours it with a `style="--author-color: …"` on its `<article>`, and the
+evening was built without a single inline style; an uncoloured dot would
+be worse than none, and who wrote the story is still there in words.
+
+### Turning the pages
+
+`evening.js` adds how a family on a sofa actually turns pages. What each
+key or tap means is decided in `evening-logic.js` (UMD, tested under
+Node), and the file that wires it to the page decides nothing itself.
+
+- **The arrows** always turn: nothing on an evening page scrolls sideways.
+- **Space and Page Down** scroll first and turn once the story's end is
+  on screen; **Shift+Space and Page Up** go back once its top is. That is
+  what they do on every page of the web, and a space bar that turned at
+  once would skip the second half of every long story for anyone in the
+  habit of pressing it to read on. On a story that fits the screen, the
+  first press turns.
+- **Left alone:** anything with Alt, Ctrl or Meta (Alt+Left is the
+  browser's Back), Shift+arrows (selecting text), a key held down (one
+  page per press, not the whole evening in a second), anything typed in
+  a field, and arrows or space on a focused voice memo, which seek and
+  play there.
+- **Taps:** on a touch screen, the left third of the page goes back and
+  the right third goes on; the middle is for reading. Fingers and pens
+  only — a mouse click in a margin is somebody aiming at something — and
+  never a tap on a link, a button or a player, nor one that ends a text
+  selection.
+- **Full screen:** a button, hidden unless the browser reports it can do
+  it. A browser leaves full screen on every navigation, so while it is on,
+  a turn fetches the next page and swaps its `[data-evening]` element into
+  this one (pushing its address, so Back and Forward still work) instead
+  of following the link. Anything unexpected — an error, a redirect to the
+  login page, no `fetch` at all — falls back to following the link. Either
+  way the turn goes where the page's own back or on link points, so which
+  page comes next is always the server's answer.
+- **The screen stays awake** on a page with a story on it, through the
+  same `StorybookWakeLock` the recorder holds (F47), and lets go after
+  fifteen minutes with nobody touching anything, so a tablet forgotten on
+  the arm of the sofa still goes dark by itself. Not on the opening card,
+  not on the goodnight.
+
+### Where it is
+
+Not in the top navigation: R3.1 is the record of that bar overflowing a
+phone, and an evening is a way of reading the timeline, not another part
+of the book. Two links instead, both on the timeline: "Read together
+tonight" in its footer, beside "Open a page at random", and the same words
+under "On this day" whenever that block has a story in it — the moment the
+app knows it has something to offer. And a line in the help page's
+glossary (F42): *Evening*.
+
+### Scope cuts and an open question
+
+- **A story kept to a group is in its members' evenings.** That is the
+  gate working as designed, and the one thing here worth a second thought:
+  an evening is read *to* a room, and the person who opened it may be in a
+  group the listeners are not. The "Kept to …" marker is on the page, so
+  the reader sees it before reading aloud; leaving scoped stories out of
+  evenings altogether would be one line in `_evening()` if a family wants
+  it.
+- **No settings.** Five pages, three anniversaries, thirty days for a
+  letter, fifteen minutes awake: named constants, commented where they
+  are defined, deliberately not knobs.
+- **Nothing remembered.** Which evenings were read, how far anyone got,
+  which stories have not come up for a while — each would mean storing
+  something per reader, and the book is not keeping a log of its readers.
+
+### Tests
+
+`tests/test_evening.py`, 39 of them. The programme as pure functions over
+in-memory stories: this day first and newest first, never more than three
+of them promised, a letter opened lately next, the 30-day window at both
+ends, nothing unreadable in any of forty seeds, no story twice, five at
+most, a small book read whole, the same evening for the same day and seed
+in any input order, another seed another evening only when there is a
+choice, the drawn pages in date order, and the `day` rule (yesterday
+honoured, the day before and tomorrow not). The pages: login on both
+routes, the opening card, a whole story with its age label and its memo
+player, the goodnight, out-of-range redirects, the empty book, the seed and
+day carried on every link, nonsense seeds, a forged `day` opening nothing,
+French, no inline script, and both timeline links. The gate: an account
+outside the group walks every page of five evenings without meeting the
+scoped story; one inside it gets the story first, marker and all.
+
+`tests/js/evening_logic_test.mjs`, 26 checks, through the usual wrapper in
+`test_tree_logic_js.py`. The perimeter (`test_security.py`) covers both
+routes and walks their pages for inline script, `test_groups.py` lists
+`/evening` among the pages a scoped story must not leak into,
+`test_help.py` the new glossary term, and `test_i18n.py` renders the
+opening card in French.
+
+`pytest` (1677) and `ruff check .` green.
+
+Verified in headless Chromium, driven over the DevTools protocol against
+a throwaway book. At 390px: no sideways overflow on the timeline, the
+opening card, a page or the goodnight, and body text at 20px. At 1280px:
+body text at 26px and the photo at 960px wide. The arrows turned both
+ways; on a touch screen the right third went on, the middle did nothing
+and the left went back; space on a long story scrolled it instead of
+turning, and turned once the end was on screen; in full screen, two turns
+and a Back stayed in the same document and in full screen; with scripting
+off, the plain links were there; and not one console error or CSP report
+on any of it. Light, dark and manuscript were each looked at, and
+manuscript is where the overhanging photo above was found.

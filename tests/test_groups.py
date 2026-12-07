@@ -151,7 +151,9 @@ def insider(scoped_app):
 
 # Every page that lists or renders stories without naming one in its URL.
 # A scoped story's title must appear on none of them for an outsider.
-LISTING_URLS = ("/", "/book", "/firsts", "/growth", "/drafts", "/archived", "/people/maman")
+LISTING_URLS = (
+    "/", "/book", "/firsts", "/growth", "/drafts", "/archived", "/people/maman", "/evening",
+)
 
 
 def test_no_listing_page_leaks_a_scoped_title(outsider, scoped_app):

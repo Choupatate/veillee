@@ -1,5 +1,6 @@
 """The core story pages: timeline, story, editor, drafts/archived, the
-book view, help, random, the manifest, and backup export/import.
+book view, help, random, an evening, the manifest, and backup
+export/import.
 
 Registers onto the `pages` blueprint `views.py` defines, alongside
 `routes_people.py`, `routes_accounts.py`, `routes_groups.py`,
@@ -42,6 +43,9 @@ from . import backup, epub, groups, i18n, life_events, people, prompts, settings
 from .timeline import (
     BACKUP_NUDGE_MONTHS,
     QUIET_SPELL_MONTHS,
+    evening_day,
+    evening_programme,
+    evening_reason,
     growth_photos,
     is_sealed,
     months_at_risk,
@@ -258,6 +262,86 @@ def random_page():
         return redirect(url_for("pages.timeline"))
     choice = random.choice(candidates)
     return redirect(url_for("pages.story", story_id=choice.id))
+
+
+# --- F64: an evening, reading the book together -------------------------------
+
+#: `?seed=` is a small counter ("another evening" adds one), not a secret;
+#: anything outside this range is treated as no seed at all.
+EVENING_SEED_LIMIT = 1_000_000
+
+
+def _evening():
+    """`(programme, day, seed, stories, link_args)` for the evening this
+    request belongs to, read from the `day` and `seed` its own links carry.
+
+    Every page recomputes the programme rather than remembering it: an
+    evening is a pure function of the visible stories, the date and the
+    seed (`timeline.evening_programme`), so nothing has to be stored and a
+    page reloaded halfway through is the same page. The stories come
+    through `visible_stories`, so a scoped story is only ever in the
+    evening of someone allowed to read it."""
+    seed = request.args.get("seed", 0, type=int)
+    if not 0 <= seed < EVENING_SEED_LIMIT:
+        seed = 0
+    try:
+        asked = date.fromisoformat(request.args.get("day", ""))
+    except ValueError:
+        asked = None
+    day = evening_day(asked, date.today())
+    stories = visible_stories()
+    programme = evening_programme(stories, day, seed)
+    return programme, day, seed, stories, {"seed": seed, "day": day.isoformat()}
+
+
+@bp.route("/evening")
+@login_required
+def evening():
+    """The opening card of an evening (FEATURES.md F64): tonight's pages,
+    listed, and the way in. "Another evening" is offered only when it
+    would actually be a different one."""
+    programme, day, seed, stories, link_args = _evening()
+    another = None
+    if programme:
+        other_seed = (seed + 1) % EVENING_SEED_LIMIT
+        other = evening_programme(stories, day, other_seed)
+        if [s.id for s in other] != [s.id for s in programme]:
+            another = {**link_args, "seed": other_seed}
+    pages = [
+        {"n": i, "story": s, "reason": evening_reason(s, day)}
+        for i, s in enumerate(programme, start=1)
+    ]
+    return render_template(
+        "evening.html", pages=pages, day=day, link_args=link_args, another=another,
+    )
+
+
+@bp.route("/evening/<int:n>")
+@login_required
+def evening_page(n):
+    """Page `n` of an evening, 1-based, one story to a page; the page after
+    the last is the closing card. Anything else goes back to the opening
+    card rather than 404ing — a stale link from yesterday's evening should
+    land somewhere kind."""
+    programme, day, _seed, _stories, link_args = _evening()
+    total = len(programme)
+    if not programme or not 1 <= n <= total + 1:
+        return redirect(url_for("pages.evening", **link_args))
+    if n == total + 1:
+        return render_template("evening_goodnight.html", total=total, link_args=link_args)
+    stories_dir = current_app.config["STORIES_DIR"]
+    # The list carries frontmatter only; the page needs the body, and the
+    # single-story gate is the sanctioned way to read one.
+    s = get_story_or_404(stories_dir, programme[n - 1].id)
+    authors, _author_colors = authors_and_colors()
+    return render_template(
+        "evening_page.html", n=n, total=total, story=s, link_args=link_args,
+        reason=evening_reason(s, day), authors=authors,
+        body_html=render_markdown(s.body, f"/story/{s.id}/media"),
+        memos=storage.list_memos(stories_dir / s.id),
+        birthdate=settings.book("BIRTHDATE"),
+        people_by_slug={p.slug: p for p in people.list_people(current_people_dir())},
+    )
 
 
 @bp.route("/manifest.webmanifest")

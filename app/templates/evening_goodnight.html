@@ -1,0 +1,20 @@
+{% extends "_evening_base.html" %}
+{# F64: the page after the last one. An evening that simply ran out of
+   pages would end on a story's last line and a dead "next" link; this is
+   where the book is closed instead. #}
+{% set evening_kind = "goodnight" %}
+{% set prev_url = url_for('pages.evening_page', n=total, **link_args) %}
+{% block title %}{{ _("Goodnight") }} — {{ app_title }}{% endblock %}
+{% block head %}<link rel="prev" href="{{ prev_url }}">{% endblock %}
+{% block evening %}
+<section class="evening__card" aria-labelledby="evening-heading">
+  <img class="illo illo--page illo--page-tall evening__illo" src="{{ theme_img('book-frame.jpg') }}"
+       alt="" decoding="async" width="715" height="897">
+  <h1 class="evening__heading" id="evening-heading">{{ _("Goodnight") }}</h1>
+  <p class="evening__lead">{{ _("The fire is low and the book is closed. Everything in it will still be here next time.") }}</p>
+  <a class="btn btn--primary evening__begin" href="{{ url_for('pages.timeline') }}">{{ _("Back to the timeline") }}</a>
+  <p class="evening__aside">
+    <a href="{{ prev_url }}" data-evening-turn="prev">&lsaquo; {{ _("Previous page") }}</a>
+  </p>
+</section>
+{% endblock %}

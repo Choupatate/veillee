@@ -28,7 +28,7 @@ def test_help_page_defines_the_words_the_interface_uses(auth_client):
     screen have to be the terms it defines."""
     html = auth_client.get("/help").data.decode()
     for term in ("Story", "Instant", "Draft", "Sealed letter", "Milestone",
-                 "Archived", "History", "Backup"):
+                 "Archived", "History", "Backup", "Evening"):
         assert f"<dt>{term}</dt>" in html
 
 

@@ -32,8 +32,9 @@ meant to outlive the software that wrote it.
 - **Voice memos** — a child's actual voice, kept next to the words.
 - **Who reads what** — family accounts, invitations, and audience groups for
   the stories that aren't for everyone.
-- **Reading it back** — timeline, printable book view, EPUB export, one-tap zip
-  backup, optional offline transcription.
+- **Reading it back** — timeline, an evening of pages to read aloud together,
+  printable book view, EPUB export, one-tap zip backup, optional offline
+  transcription.
 - **Yours alone** — self-hosted on your own machine, no cloud service, no
   analytics, no tracking, and **zero network requests at runtime**. Python and
   Flask, mobile-first, no build step, no JavaScript framework.
@@ -734,6 +735,29 @@ page's footer, jump to a uniformly random readable story — drafts, sealed
 letters, and instants are never picked (page-turning is for real stories).
 The story-page link excludes the page you're already on, so tapping it
 repeatedly always moves somewhere new.
+
+### An evening together
+
+"Read together tonight", at the bottom of the timeline — and under "On this
+day" when there is something from this day — opens an evening: a handful of
+pages to read aloud, one story to a screen, in type big enough to read from
+across a sofa. First whatever happened on this day in earlier years (up to
+three), then a sealed letter that opened in the last 30 days, then a few
+more at random, five pages in all. Drafts, letters still sealed, archived
+stories and instants are never in it, and neither is a story kept to a group
+the reader isn't in.
+
+Every screen that opens it on the same day gets the same evening, so the
+tablet on the sofa and the phone in someone's hand agree, and "Another
+evening" on the opening card deals a different one. Each page has the
+story's photos large and its voice memos as ordinary players that wait to be
+pressed; plain "Previous page" and "Next page" links turn the pages, and
+after the last one the book closes with a goodnight. In a browser with
+JavaScript, the arrow keys, the space bar and Page Up/Down turn them too
+(space and Page Down scroll a long story to its end first), a tap on the
+left or right third of a touch screen does the same, a "Full screen" button
+appears where the browser supports it, and the screen is kept awake while a
+story is open — let go after a quarter of an hour untouched.
 
 ### Writing prompts
 
