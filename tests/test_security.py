@@ -21,7 +21,9 @@ from app import storage
 def test_every_response_carries_the_hardening_headers(client):
     resp = client.get("/login")
     assert resp.headers["X-Content-Type-Options"] == "nosniff"
-    assert resp.headers["X-Frame-Options"] == "DENY"
+    # SAMEORIGIN, not DENY: F73's listening frame is the book framing
+    # itself. Every other origin is still refused.
+    assert resp.headers["X-Frame-Options"] == "SAMEORIGIN"
     assert resp.headers["Referrer-Policy"] == "same-origin"
     csp = resp.headers["Content-Security-Policy"]
     assert "default-src 'self'" in csp
@@ -30,7 +32,7 @@ def test_every_response_carries_the_hardening_headers(client):
         "script-src must never allow inline scripts — that's the whole "
         "defense against a <script> smuggled into |safe story HTML"
     )
-    assert "frame-ancestors 'none'" in csp
+    assert "frame-ancestors 'self'" in csp
     assert "form-action 'self'" in csp
 
 

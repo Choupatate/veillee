@@ -789,6 +789,13 @@ the page it answers lists it under *Remembered too*. It is a page of the
 book, not a comment: it has its own author, its own photos, and its own
 place in the timeline, right after the page it answers.
 
+### Listening while you browse
+
+Press *Listen* on a voice memo and it plays in a small bar at the foot of
+the screen. Keep reading, open another page, look at the family tree: the
+memo keeps playing, and the bar stays put with its pause button and a
+link back to the story it came from. Close it with ×.
+
 ### Asking the family a question
 
 Some memories are only in someone else's head. *Ask the family a question*

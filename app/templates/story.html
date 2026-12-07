@@ -17,7 +17,9 @@
     <h2 class="story__listen-heading" id="story-listen-heading">{{ _("Listen") }}</h2>
     {% for memo in memos %}
     <div class="story__memo">
-      <audio controls preload="none" src="{{ url_for('pages.story_media', story_id=story.id, filename=memo.filename) }}"></audio>
+      <audio controls preload="none" src="{{ url_for('pages.story_media', story_id=story.id, filename=memo.filename) }}"
+             data-player data-player-title="{{ story.title }}" data-player-book="{{ app_title }}"
+             data-player-artwork="{{ url_for('static', filename='icons/icon-512.png') }}"></audio>
       {% if memo.transcript %}
       <details class="story__transcript">
         <summary>{{ _("Transcript") }}</summary>

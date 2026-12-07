@@ -3117,6 +3117,154 @@ img.person-family__thumb {
 }
 
 /* ---------------------------------------------------------------------- */
+/* The listening bar (F73)                                                 */
+
+.player {
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 0.5rem 0.5rem 0.5rem 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  font-family: var(--font-sans);
+}
+
+.player[hidden] {
+  display: none;
+}
+
+/* Room at the foot of every page for the bar, so it never covers the
+   last line of a story or the footer links. */
+.has-player body,
+.in-player-frame body {
+  padding-bottom: 5.5rem;
+}
+
+.player__toggle,
+.player__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+}
+
+.player__toggle {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.player__icon {
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-style: solid;
+  border-width: 8px 0 8px 13px;
+  border-color: transparent transparent transparent currentColor;
+}
+
+.player__toggle--playing .player__icon {
+  width: 13px;
+  height: 16px;
+  margin-left: 0;
+  border: none;
+  border-left: 4px solid currentColor;
+  border-right: 4px solid currentColor;
+}
+
+.player__close {
+  background: none;
+  color: var(--color-text-dim);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.player__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.player__title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.player__title[href]:hover {
+  text-decoration: underline;
+}
+
+.player__progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.player__seek {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--color-accent);
+}
+
+.player__time {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--color-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-memo {
+  margin: 0.25rem 0 0.5rem;
+}
+
+/* The frame pages open in while a memo plays: the whole window, above the
+   page that is playing, under the bar. */
+.player-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--color-bg);
+}
+
+.player-framed,
+.player-framed body {
+  overflow: hidden;
+}
+
+@media print {
+  .player {
+    display: none !important;
+  }
+
+  .has-player body,
+  .in-player-frame body {
+    padding-bottom: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
 /* The year, bound (F72)                                                   */
 
 .book__year-chapter-title a,

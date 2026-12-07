@@ -360,6 +360,12 @@ Frontend:
   the date, the audience, the tags or a toggle was silently deleted on the
   next load. It compares the whole payload now; keep it that way, and add
   new payload fields nowhere special — they are picked up automatically.
+- `app/static/js/player-logic.js` + `player.js` — the listening bar
+  (F73). While a memo plays, links open in a same-origin frame above the
+  page that is playing, so the sound survives browsing. That is why the
+  CSP says `frame-ancestors 'self'` and not `'none'` — keep it `'self'`,
+  never wider. A page script never needs to know about the frame; don't
+  "fix" a framed-page quirk by teaching one to.
 - `app/static/js/theme-logic.js` — the scheme cycle and the press rules
   behind F49's theme menu (a tap cycles, a hold opens it, and the click a
   long press leaves behind must not also cycle). Pure, so those three

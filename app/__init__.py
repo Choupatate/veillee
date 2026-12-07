@@ -27,6 +27,9 @@ MAX_CONTENT_LENGTH = 128 * 1024 * 1024
 # data: because the vendored Toast UI CSS embeds its icons that way.
 # style-src allows inline styles for the --author-color / --photo-sepia
 # custom-property attributes templates set.
+# frame-ancestors is 'self', not 'none', for one reason: the listening bar
+# (F73) opens pages in a frame of the book's own while a memo plays. Any
+# other site is still refused, which is the whole of clickjacking defence.
 _CSP = (
     "default-src 'self'; "
     "script-src 'self'; "
@@ -37,7 +40,7 @@ _CSP = (
     "object-src 'none'; "
     "base-uri 'self'; "
     "form-action 'self'; "
-    "frame-ancestors 'none'"
+    "frame-ancestors 'self'"
 )
 
 _HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
@@ -391,7 +394,7 @@ def create_app(test_config=None):
         their long cache but get the same protective headers."""
         response.headers.setdefault("Content-Security-Policy", _CSP)
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
-        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         response.headers.setdefault("Referrer-Policy", "same-origin")
         if app.config["SESSION_COOKIE_SECURE"]:
             # Only meaningful (and only sent) when the operator says the

@@ -1218,4 +1218,9 @@ TRANSLATIONS_FR = {
     "The pages": "Les pages",
     "Other years": "Les autres années",
     "The whole book": "Le livre entier",
+    # F73: the listening bar
+    "Listening": "Écoute",
+    "Play": "Lecture",
+    "Position in the recording": "Position dans l'enregistrement",
+    "Stop listening": "Arrêter l'écoute",
 }

@@ -188,6 +188,10 @@ complete rather than merely intended to be.
   a cover, a contact sheet of its photos, its firsts and its pages, to read
   through, print or download as an EPUB; offered on the timeline at the
   turn of the year
+- **F73** — The listening bar: a memo played on a story page moves to a bar
+  at the foot of every page and keeps playing while the reader browses,
+  because while it plays, pages open in a frame of the book's own above
+  the page that is sounding
 
 # Feature spec — F1: Authors ("two voices, one book")
 
@@ -9767,3 +9771,67 @@ and *The whole book* sit at the foot.
   as is a year with nothing in it at all.
 - **No new storage.** Nothing is generated or cached; the year is read off
   the stories each time, like the book it is a slice of.
+
+## F73. The listening bar
+
+### The problem
+
+A voice memo is something you listen to while doing something else — and
+in Veillée, doing anything else meant following a link, and following a
+link stopped the memo. Every page is an ordinary page load, and a page
+load silences the page before it.
+
+### What it does
+
+On a story page each memo's native player becomes a *▶ Listen* button.
+Pressing it plays the memo in **the listening bar**: a pill at the foot of
+every logged-in page with play/pause, the story's title (a link back to
+it), the time, a seek bar and a close button. The button on the page
+follows the bar (*❚❚ Pause* while its memo is the one sounding). F56's
+lock-screen metadata is set by the bar now, from the same values.
+
+**While something is playing, the reader can go anywhere.** A link or a
+form opens in a full-window frame *above* the page that is playing, and
+the bar — with its `<audio>` — lives in that first page and never unloads.
+The address bar and tab title follow the frame, the back button walks back
+through the framed pages, and going back past the first one closes the
+frame on the page underneath. Closing the bar while framed reloads the
+page being read as an ordinary page.
+
+**Anything that does reload the window** — a refresh, a typed address, a
+link followed while paused — saves where the memo was (sessionStorage,
+per tab, forgotten after six hours) and the next page puts the bar back at
+the same second: playing if the browser allows it, paused and one tap
+away if not (iPhones do not allow it).
+
+### Decisions
+
+- **A frame rather than swapping page content.** Fetching the next page
+  and replacing `<main>` would keep the sound too, but every page script
+  in the app assumes it runs once on a fresh document — the timeline's
+  filters, story.js's arrow keys and swipe, the editor's unload guards —
+  and each would leak listeners into the next page or need teaching how
+  to be torn down. In the frame every page is a whole, normal page load,
+  so nothing had to change and nothing written later has to know.
+- **Only while playing.** A paused or empty bar changes nothing about how
+  the app navigates; the frame exists only when it is the thing keeping a
+  sound alive.
+- **What stays an ordinary navigation** (`PlayerLogic.opensInFrame`): other
+  sites, new tabs and modified clicks, downloads, `/export`, EPUBs, media
+  files, `/logout`. From inside the frame such a link is followed by the
+  whole window.
+- **Logging out ends it.** A page without the bar is a page for someone
+  not logged in: shown in the frame, it takes over the whole window, and
+  the saved position is cleared.
+- **Framing is same-origin, not off.** `frame-ancestors` is `'self'` and
+  `X-Frame-Options` is `SAMEORIGIN` (they were `'none'`/`DENY`): the book
+  framing itself is the whole feature, and every other origin is still
+  refused, which is all clickjacking defence asks for.
+- **What a saved state may say** (`PlayerLogic.cleanState`): the source
+  must be a memo URL of this book (`/story/<id>/media/<file>`, no `..`),
+  the link back a local path, the artwork a `/static/` path. Anything else
+  is dropped rather than played.
+- **The native control is still in the markup.** Without JavaScript the
+  memo plays where it always did.
+- Not in the bar: the editor's memo review and the evening's (F64) memos,
+  which are things you do on that page.
