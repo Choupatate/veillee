@@ -24,7 +24,7 @@ import shutil
 import unicodedata
 from dataclasses import dataclass
 from datetime import date as date_cls
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -565,6 +565,68 @@ def save_image_to(dir_path: Path, file_storage) -> str:
         )
 
     return filename
+
+
+#: EXIF tags for when a photo was taken (F66), most trustworthy first. Not
+#: 0x0132 DateTime: that one is when the file was last written, which an
+#: editing app or a messaging app's re-save will happily make "today".
+_EXIF_IFD = 0x8769
+_EXIF_TAKEN_TAGS = (0x9003, 0x9004)  # DateTimeOriginal, DateTimeDigitized
+#: A camera whose clock was never set says 1970 or 1980; nothing happened
+#: on those days as far as the book is concerned.
+_DEAD_CLOCK_YEARS = {1970, 1980}
+
+
+def parse_exif_date(text, today: date_cls | None = None) -> date_cls | None:
+    """`"2023:06:18 14:02:11"` → `date(2023, 6, 18)`, or None for anything a
+    family should not see a story dated by: not a date, before 1900, a dead
+    clock's default, or later than tomorrow (a day's grace for a camera a
+    time zone ahead). The same rules as `photo-date.js`'s `parseExifDate`."""
+    m = re.match(r"^(\d{4})[:\-](\d{2})[:\-](\d{2})", str(text or "").strip())
+    if not m:
+        return None
+    try:
+        taken = date_cls(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+    if taken.year < 1900 or taken.year in _DEAD_CLOCK_YEARS:
+        return None
+    limit = (today or date_cls.today()) + timedelta(days=1)
+    if taken > limit:
+        return None
+    return taken
+
+
+def photo_taken_on(file_storage, today: date_cls | None = None) -> date_cls | None:
+    """The day an uploaded photo was taken, from its EXIF, or None (F66).
+
+    Reads the upload's stream and rewinds it, so the same `file_storage`
+    can be handed to `save_image` afterwards. Never raises: a photo whose
+    date cannot be read is still a photo. The browser does the same
+    reading in `photo-date.js` for uploads it makes itself; this is for
+    the ones that arrive without the editor in between (the share sheet).
+    """
+    stream = file_storage.stream
+    try:
+        start = stream.tell()
+    except (AttributeError, OSError):
+        start = 0
+    try:
+        with Image.open(stream) as image:
+            exif = image.getexif()
+            sub = exif.get_ifd(_EXIF_IFD)
+            for tag in _EXIF_TAKEN_TAGS:
+                taken = parse_exif_date(sub.get(tag), today)
+                if taken:
+                    return taken
+    except Exception:
+        return None
+    finally:
+        try:
+            stream.seek(start)
+        except (AttributeError, OSError):
+            pass
+    return None
 
 
 def save_image(stories_dir, story_id: str, file_storage) -> str:

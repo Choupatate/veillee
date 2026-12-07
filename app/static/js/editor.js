@@ -1260,8 +1260,42 @@
       });
   }
 
+  // --- A photo's own date (F66) ---------------------------------------------
+  // A new story whose date nobody has touched takes the date its first photo
+  // was taken — read before ensureStoryId creates the folder, because the
+  // folder is named after the date and never renamed. Any other time, a
+  // photo with a different date only offers it. Story editor only: the
+  // person editor has no #story-date.
+  var dateChosen = !!storyId;
+  var dateNote = { adopt: function () {}, offer: function () {}, clear: function () {} };
+  if (dateInput && window.PhotoDate) {
+    dateNote = window.PhotoDate.dateNote(
+      document.getElementById("date-from-photo"), dateInput, window.storybookT,
+      function () {
+        markDirty();
+      }
+    );
+    dateInput.addEventListener("input", function () {
+      dateChosen = true;
+      dateNote.clear();
+    });
+  }
+
+  function considerPhotoDate(file) {
+    if (!dateInput || !window.PhotoDate || !file) return Promise.resolve();
+    return window.PhotoDate.readTakenDate(file).then(function (taken) {
+      if (!taken || taken === dateInput.value) return;
+      if (!dateChosen && !storyId) {
+        dateNote.adopt(taken);
+        dateChosen = true;
+      } else {
+        dateNote.offer(taken);
+      }
+    });
+  }
+
   function uploadImage(file) {
-    return ensureStoryId().then(function (id) {
+    return considerPhotoDate(file).then(ensureStoryId).then(function (id) {
       var formData = new FormData();
       formData.append("file", file, file.name || "photo.jpg");
       return fetch(fillUrlTemplate(imageUrlTemplate, id), window.CsrfFetch.withToken({

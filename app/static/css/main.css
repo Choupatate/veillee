@@ -2990,6 +2990,33 @@ img.person-family__thumb {
   gap: 0.5rem;
 }
 
+/* F66: what a photo's own date did to the date field, or offers to do. */
+.date-from-photo {
+  margin: -0.25rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--color-text-dim);
+}
+
+.date-from-photo[hidden] {
+  display: none;
+}
+
+.date-from-photo__use {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
 .editor__unlock-group {
   display: flex;
   align-items: center;

@@ -429,6 +429,17 @@ chapters — while a full story page (and the full editor, for touch-ups)
 still works normally at their direct URL. They're just a story with one
 extra frontmatter key (`kind: instant`); nothing new to back up.
 
+### Dated the day it happened
+
+A photo remembers the day it was taken, and the book reads it. Start an
+instant or a new story from an old photo and its date changes to that day,
+with a line under the date saying so; a photo shared to Veillée from the
+gallery arrives dated the same way. Once you have picked a date yourself, a
+photo only *offers* its own ("This photo was taken on 3 February 2021. Use
+that date") and changes nothing unless you say so. Only the date is read:
+photos are re-encoded when they are saved, as they always have been, so the
+camera details and location in the original never reach the book.
+
 ### Taking a photo in the app
 
 Anywhere you can add a photo — the Instant form, the story editor's

@@ -266,6 +266,7 @@ JS_STRINGS = (
     "Could not reach the server. The recording is still here — keep this "
     "page open and it will try again.",
     "Share", "Copy", "Copied",
+    "Dated {date}, from the photo.", "This photo was taken on {date}.",
 )
 
 

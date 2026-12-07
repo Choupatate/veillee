@@ -27,6 +27,11 @@
              value="{{ story.unlock.isoformat() if story and story.unlock else '' }}">
     </div>
   </div>
+  {# F66: what the photo's own date did to the field above, or offers to. #}
+  <p class="date-from-photo" id="date-from-photo" hidden aria-live="polite">
+    <span class="date-from-photo__text"></span>
+    <button type="button" class="date-from-photo__use" hidden>{{ _("Use that date") }}</button>
+  </p>
   <input class="editor__tags" id="story-tags" name="tags" type="text"
          placeholder="{{ _('Tags, comma separated') }}"
          value="{{ story.tags | join(', ') if story else '' }}">

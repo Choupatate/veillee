@@ -162,6 +162,9 @@ complete rather than merely intended to be.
 - **F65** — Swiping between pages: on a phone, a sideways flick on a
   story page follows its previous or next link, with the edge of the
   screen left to the phone's own Back
+- **F66** — Dated the day it happened: a photo's own EXIF date dates the
+  instant or the new story it starts, before its folder is named, and only
+  offers itself once somebody has picked a date on purpose
 
 # Feature spec — F1: Authors ("two voices, one book")
 
@@ -9160,3 +9163,94 @@ over the DevTools protocol: a leftward flick went to the next story, a
 rightward one came back, a vertical scroll and a swipe from the left edge
 both stayed put, and no console errors.
 
+## F66. Dated the day it happened
+
+Catching up is how a family book actually gets written: on Sunday evening,
+from the week's photos — or, months later, from last summer's. Every story
+and instant started on today's date, so each of those pages had to be
+re-dated by hand, and a forgotten one sat in the timeline on the wrong day
+for good. A phone writes the day a photo was taken into the photo itself.
+Now the book reads it.
+
+### What it does
+
+- **The instant form**: pick a photo, and while the date field still holds
+  today's default it changes to the day the photo was taken, with a line
+  under it saying so: *"Dated 18 June 2023, from the photo."* Picking a
+  different photo with no date in it (or taking one with the in-app
+  camera) puts today back.
+- **A new story**: the first photo added takes the date the same way, as
+  long as nobody has touched the date field.
+- **Any other time** — a date somebody chose, a story that already exists,
+  a second photo from another day — the photo only offers: *"This photo was
+  taken on 3 February 2021. Use that date"*, and nothing changes unless that
+  is pressed. A date a person set is never overwritten by a file.
+- **The share sheet** (F57): a photo shared from the gallery is dated the
+  day it was taken; several photos take the earliest of their days, so a
+  shared weekend lands on its Saturday. No date in any of them, today.
+
+### Design
+
+- **Read in the browser, before the upload.** A story's folder is named
+  after its date when it is created (`2023-06-18-lake-day/`) and is never
+  renamed — and in the editor the folder is created by the first upload.
+  Learning the date from the server's answer would have been one request
+  too late: the page would say 2023 and the folder 2026. So
+  `app/static/js/photo-date.js` (UMD) reads it first, and `uploadImage`
+  waits for it before `ensureStoryId`.
+- **One scanner for JPEG and HEIC, no dependency.** Both keep EXIF as a
+  TIFF block — a JPEG in its APP1 segment after `Exif\0\0`, a HEIC as an
+  item, usually with the same prefix and sometimes without. The reader
+  looks for a TIFF header after that prefix, then for a bare one, parses
+  only the IFD0 → Exif IFD → `DateTimeOriginal`/`DateTimeDigitized` path,
+  and believes a candidate only if it yields a real date. It reads the
+  first and, failing that, the last 256 KB of the file, since some phones
+  put HEIC metadata at the end. Every read is bounds-checked; a corrupt
+  file is an undated file, never an exception.
+- **The share sheet reads it on the server** (`storage.photo_taken_on`,
+  Pillow, which already opens HEIC through pillow-heif), because no browser
+  stands between the phone and `/share`. It rewinds the upload so
+  `save_image` can still read it. `storage.parse_exif_date` and the JS
+  `parseExifDate` hold the same rules.
+- **What is not believed:** `DateTime` (0x0132), which is when the file was
+  last *written* and which an editing or messaging app sets to the day it
+  re-saved it; anything before 1900; 1970 and 1980, the defaults of a
+  camera whose clock was never set; and anything after tomorrow (a day's
+  grace for a camera one time zone ahead). A scan of a 1925 photograph
+  with a real 1925 date is believed.
+- **The EXIF itself is still never kept.** `save_image_to` re-encodes every
+  upload as it always has, which drops the metadata — the camera's serial
+  number and the GPS position included. The date is read, used and
+  forgotten; a test pins that the saved copy carries no Exif IFD.
+- **Dates are shown day first in both languages** ("18 June 2023",
+  "18 juin 2023"), as the server writes them, rather than the American
+  order plain `en` gives `toLocaleDateString`.
+
+### Scope cuts
+
+- **No time of day.** The book dates stories by the day.
+- **Never a silent change to an existing story.** Re-dating a story that is
+  already on the timeline moves it, and that should be a decision.
+- **The person editor's portrait** has no date to set and reads nothing.
+
+### Tests
+
+`tests/js/photo_date_test.mjs` (10 checks): both byte orders, the
+Original-then-Digitized preference, a bare TIFF block as some HEIC files
+carry it, no EXIF and no date tag, dead clocks, the future limit at its
+boundary, impossible days, and a corrupt IFD count and a truncated file
+reading nothing rather than throwing. `tests/test_photo_date.py` (30):
+`photo_taken_on` on real JPEG and HEIC files written by Pillow, the
+fallback, the rewind (the photo still saves after being read), no EXIF in
+the saved copy, unreadable uploads, `parse_exif_date`'s rules; the share
+sheet dating a draft — and its folder — by the photo, taking the earliest
+of several, and falling back to today; both writing pages carrying the
+reader and the note, in French too; and `photo-date.js` run under Node on
+the same real JPEG, HEIC and PNG files, which must agree with Pillow.
+
+Verified in headless Chromium at 390px on the instant form (an old photo
+re-dated the field and said so; one with no date put today back; after
+picking a date by hand an older photo only offered, and the offer worked)
+and at desktop width in the story editor in French (the first photo dated
+a new story and its folder `2023-06-18-…`; a second photo from 2021 only
+offered "Prendre cette date"). No console errors.

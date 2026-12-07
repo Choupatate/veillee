@@ -1084,4 +1084,8 @@ TRANSLATIONS_FR = {
     "Imported {n} story. Reloading…": "{n} histoire importée. Rechargement…",
     "Imported {n} stories. Reloading…": "{n} histoires importées. Rechargement…",
     "Add a partner above first.": "Ajoutez d'abord un·e partenaire ci-dessus.",
+    # F66: a photo's own date.
+    "Use that date": "Prendre cette date",
+    "Dated {date}, from the photo.": "Daté du {date}, d'après la photo.",
+    "This photo was taken on {date}.": "Cette photo a été prise le {date}.",
 }

@@ -693,12 +693,20 @@ def share_target():
     # the folder exists on disk from this line onward, so if saving the
     # body fails the story left behind is still a draft rather than a blank
     # published page. The save is what the draft test actually pins.
-    story_id = storage.create_story(stories_dir, title, date.today(), "", draft=True)
+    # F66: dated the day the photo was taken, not the day it was shared —
+    # and decided before the folder is made, because the folder's name is
+    # the date and never changes. The earliest of several, so a share of a
+    # weekend lands on its Saturday.
+    shared_files = [
+        f for f in request.files.getlist(SHARE_FILES_FIELD) if f and f.filename
+    ]
+    taken = [d for d in (storage.photo_taken_on(f) for f in shared_files) if d]
+    story_date = min(taken) if taken else date.today()
+
+    story_id = storage.create_story(stories_dir, title, story_date, "", draft=True)
 
     body = []
-    for file_storage in request.files.getlist(SHARE_FILES_FIELD):
-        if not file_storage or not file_storage.filename:
-            continue
+    for file_storage in shared_files:
         try:
             filename = storage.save_image(stories_dir, story_id, file_storage)
         except Exception:
@@ -714,7 +722,7 @@ def share_target():
             body.append(extra)
 
     storage.save_story(
-        stories_dir, story_id, title, date.today(), "\n\n".join(body), draft=True,
+        stories_dir, story_id, title, story_date, "\n\n".join(body), draft=True,
     )
     return redirect(url_for("pages.edit_story", story_id=story_id))
 
