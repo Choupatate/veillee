@@ -184,6 +184,10 @@ complete rather than merely intended to be.
   photos at once, they sort themselves into days by the date each was
   taken, and every day becomes a draft instant with its first photo as the
   cover
+- **F72** — The year, bound: `/year/<year>` gathers one calendar year into
+  a cover, a contact sheet of its photos, its firsts and its pages, to read
+  through, print or download as an EPUB; offered on the timeline at the
+  turn of the year
 
 # Feature spec — F1: Authors ("two voices, one book")
 
@@ -9705,3 +9709,61 @@ anyone had looked at them.
 The pure part — grouping, the 60 cap, what a day's draft says — is
 `app/static/js/catchup-logic.js`, tested under Node in
 `tests/js/catchup_logic_test.mjs`.
+
+## F72. The year, bound
+
+### The problem
+
+`/book` (F10) is the whole book, which after a few years is too much to
+print and too much to sit down with. A family thinks in years — the one
+that is ending, the one the child was two — and the app had no way to hold
+one up on its own.
+
+### What it does
+
+`/year/<year>` is one calendar year of the book:
+
+1. **A cover** — the book's title, the year, the child's age across it
+   ("From 2 years old to 3 years old", when the birth date is set and the
+   two ends differ), how many pages were written and photos kept, and the
+   voices if there was more than one.
+2. **The year in photos** — up to twelve, as a contact sheet, each a link
+   to its page.
+3. **This year's firsts** — the year's milestones (F28).
+4. **The pages** — every readable page of the year, rendered exactly as
+   `/book` renders them (the loop now lives in `_book_entries.html`, shared
+   by both).
+
+*Print / save as PDF* gives the cover, the contact sheet and the firsts a
+page each before the stories; *Download as EPUB* (`/year/<year>.epub`)
+builds the same EPUB as F10's, titled "<book> — <year>". Previous/next year
+and *The whole book* sit at the foot.
+
+### Ways in
+
+- Every year marker on the timeline is a link to its year — only for a
+  year with readable pages; a year of nothing but sealed letters stays
+  plain text, because it has nothing to bind yet.
+- Each year-chapter title in `/book` links to its year.
+- **At the turn of the year** the timeline says so: through December,
+  "2026 is nearly a whole chapter — read it bound, or print it."; through
+  January, the same for the year just ended. Not the rest of the year —
+  an offer that is always there is wallpaper.
+
+### Decisions
+
+- **Which photos stand for a year** (`timeline.year_photos`, pure): taken
+  a month at a time — each month's first photo, then each month's second,
+  and so on — until twelve, then shown in date order. Without that, the
+  fortnight with sixty photos *is* the year. Within a month a story offers
+  its cover before the photos in its text (`timeline.story_photos`), so the
+  picture someone chose to stand for a page stands for it here too. Only
+  bare `.jpg`/`.png` filenames that pass `is_valid_filename` count — a
+  voice memo, a path or a remote URL never does.
+- **Scoped like everything else.** The year is built from
+  `visible_stories()`, so a page kept to a group is not in an outsider's
+  year, its photos are not on their contact sheet, its first is not among
+  their firsts, and a year made only of such pages is a 404 for them —
+  as is a year with nothing in it at all.
+- **No new storage.** Nothing is generated or cached; the year is read off
+  the stories each time, like the book it is a slice of.

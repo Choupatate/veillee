@@ -889,6 +889,14 @@ point — so a printed copy reads like a real book's chapters rather than one
 long run of stories. It's purely a rendering grouping; nothing new is
 stored.
 
+### One year, bound
+
+Tap a year on the timeline (or a year's title in the book) to see that year
+on its own: a cover with the child's age across it, up to twelve photos
+spread over its months, the year's firsts, then every page. Print it, save
+it as a PDF, or download it as an EPUB of its own. In December the timeline
+offers the year that is ending, and in January the one just ended.
+
 ### Downloading as an EPUB
 
 "Download as EPUB" (next to "Read as a book" on the timeline) streams the

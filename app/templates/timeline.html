@@ -65,6 +65,12 @@
   <a href="{{ url_for('pages.edit_story', story_id=q.story_id) }}">{{ _("read it, and publish it.") }}</a>
 </p>
 {% endfor %}
+{% if year_to_bind %}
+<p class="timeline__nudge timeline__nudge--year">
+  {{ _("{year} is nearly a whole chapter —", year=year_to_bind) if year_to_bind == today.year else _("{year} is a whole chapter now —", year=year_to_bind) }}
+  <a href="{{ url_for('pages.year_bound', year=year_to_bind) }}">{{ _("read it bound, or print it.") }}</a>
+</p>
+{% endif %}
 {% if quiet_months %}
 <p class="timeline__nudge">
   {{ _n("Nothing new in {n} month —", "Nothing new in {n} months —", quiet_months) }}
@@ -117,7 +123,13 @@
   <ol class="timeline__list">
     {% for year, year_stories in years %}
     <li class="timeline__year-marker" id="year-{{ year }}" data-year="{{ year }}">
+      {% if year in bound_years %}
+      {# F72: the year, bound — a cover, its photos, its firsts, its pages. #}
+      <a class="timeline__year-label timeline__year-link" href="{{ url_for('pages.year_bound', year=year) }}"
+         title="{{ _('{year}, bound', year=year) }}">{{ year }}</a>
+      {% else %}
       <span class="timeline__year-label">{{ year }}</span>
+      {% endif %}
     </li>
     {% for story in year_stories %}
     {% set has_author = authors and story.author %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ year }} — {{ app_title }}{% endblock %}
+{% block body_class %}page-book page-year{% endblock %}
+{% block content %}
+<p class="year__back"><a href="{{ url_for('pages.timeline') }}#year-{{ year }}">&lsaquo; {{ _("Timeline") }}</a></p>
+<section class="book-cover year-cover">
+  <div class="book-cover__frame-wrap">
+    <img class="book-cover__frame" src="{{ theme_img('book-frame.jpg') }}"
+         alt="" loading="lazy" decoding="async" width="715" height="897">
+    <div class="book-cover__content">
+      <p class="year-cover__book">{{ app_title }}</p>
+      <h1 class="book-cover__title year-cover__year">{{ year }}</h1>
+      {% if age_from %}
+      <p class="book-cover__range">
+        {% if age_from == age_to %}{{ age_from }}{% else %}{{ _("From {start} to {end}", start=age_from, end=age_to) }}{% endif %}
+      </p>
+      {% endif %}
+      <p class="year-cover__count">
+        {{ _n("{n} page written", "{n} pages written", page_count) }}{% if photo_count %} · {{ _n("{n} photo kept", "{n} photos kept", photo_count) }}{% endif %}
+      </p>
+      {% if voices|length > 1 %}
+      <div class="book-cover__authors">
+        {% for a in voices %}
+        <span class="book-cover__author">
+          <span class="book-cover__author-dot" style="--author-color: {{ a.color }}" aria-hidden="true"></span>{{ a.name }}
+        </span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<nav class="year__actions" aria-label="{{ _('This year') }}">
+  <button type="button" class="btn year__print" id="book-print-btn">
+    <img class="btn-icon" src="{{ theme_img('icon-print.png') }}" alt="" width="20" height="20">{{ _("Print / save as PDF") }}
+  </button>
+  <a class="btn year__epub" href="{{ url_for('pages.year_epub', year=year) }}">{{ _("Download as EPUB") }}</a>
+</nav>
+
+{% if photos %}
+<section class="year__photos" aria-labelledby="year-photos-title">
+  <h2 class="year__heading" id="year-photos-title">{{ _("The year in photos") }}</h2>
+  <ul class="year__photo-grid">
+    {% for story, filename in photos %}
+    <li class="year__photo">
+      <a href="{{ url_for('pages.story', story_id=story.id) }}">
+        <img src="{{ url_for('pages.story_media', story_id=story.id, filename=filename) }}"
+             alt="{{ story.title }}" loading="lazy" decoding="async">
+        <span class="year__photo-date">{{ story.date|longdate }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if firsts %}
+<section class="year__firsts" aria-labelledby="year-firsts-title">
+  <h2 class="year__heading" id="year-firsts-title">{{ _("This year's firsts") }}</h2>
+  <ul class="firsts__list">
+    {% for story in firsts %}
+    <li class="firsts__item">
+      <a class="firsts__link" href="{{ url_for('pages.story', story_id=story.id) }}">
+        <span class="firsts__milestone">{{ story.milestone }}</span>
+        <span class="firsts__date">{{ story.date|longdate }}</span>
+        <span class="firsts__story-title">{{ story.title }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="book__year-chapter year__pages-title">
+  <h2 class="book__year-chapter-title">{{ _("The pages") }}</h2>
+  <hr class="story__flourish book__year-chapter-flourish" aria-hidden="true">
+</section>
+{% include "_book_entries.html" %}
+
+<nav class="year__nav" aria-label="{{ _('Other years') }}">
+  {% if prev_year %}<a class="year__nav-prev" href="{{ url_for('pages.year_bound', year=prev_year) }}">&lsaquo; {{ prev_year }}</a>{% else %}<span></span>{% endif %}
+  <a href="{{ url_for('pages.book') }}">{{ _("The whole book") }}</a>
+  {% if next_year %}<a class="year__nav-next" href="{{ url_for('pages.year_bound', year=next_year) }}">{{ next_year }} &rsaquo;</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/book.js') }}"></script>
+{% endblock %}

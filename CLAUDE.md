@@ -102,7 +102,8 @@ Data layer — pure functions, no Flask, each taking its directory explicitly
   no filesystem: `readable_stories` (the canonical pages of the book — not
   an access-control gate, see `groups.py` for that), `on_this_day` (F5),
   `stories_with_milestones` (F28), `growth_photos` (F29),
-  `months_since_last_story` (F30), `months_at_risk` (F58), `is_sealed`. They were the "also home
+  `months_since_last_story` (F30), `months_at_risk` (F58), `is_sealed`,
+  `year_of`/`year_photos` (F72). They were the "also home
   to several small pure date-math helpers" hedge in `storage.py`'s entry
   here, which is usually a file boundary asking to be drawn.
 - `app/backup.py` — **both halves of the backup round trip**:

@@ -3117,6 +3117,158 @@ img.person-family__thumb {
 }
 
 /* ---------------------------------------------------------------------- */
+/* The year, bound (F72)                                                   */
+
+.book__year-chapter-title a,
+.timeline__year-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.timeline__year-link {
+  color: var(--color-accent);
+}
+
+.timeline__year-link:hover,
+.timeline__year-link:focus-visible,
+.book__year-chapter-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.year__back {
+  margin: 1rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+}
+
+.year-cover__book {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--color-text-dim);
+}
+
+.year-cover__year {
+  font-size: clamp(2.75rem, 12vw, 4rem);
+  letter-spacing: 0.04em;
+}
+
+.year-cover__count {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-text-dim);
+}
+
+.year__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0 0 2rem;
+}
+
+.year__heading {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  text-align: center;
+  margin: 2.5rem 0 1rem;
+  color: var(--color-text);
+}
+
+.year__photo-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+@media (min-width: 560px) {
+  .year__photo-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.year__photo a {
+  display: block;
+  color: var(--color-text-dim);
+  text-decoration: none;
+}
+
+.year__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--color-bg-raised);
+}
+
+.year__photo-date {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+}
+
+.year__nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 3rem 0 2rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+}
+
+/* The book's own pages are padded by their article; these sections are
+   not articles, so they carry the same gutter themselves. */
+.year__back,
+.year__photos,
+.year__firsts,
+.year__nav {
+  max-width: 42rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  box-sizing: border-box;
+}
+
+@media print {
+  .year__back,
+  .year__actions,
+  .year__nav {
+    display: none !important;
+  }
+
+  .year__photos {
+    break-before: page;
+    break-inside: avoid;
+  }
+
+  .year__photo-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .year__photo img {
+    max-height: 5.5cm;
+  }
+
+  .year__firsts {
+    break-before: page;
+  }
+
+  .year__photo a,
+  .book__year-chapter-title a {
+    color: #111;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
 /* Instant capture page (F13)                                              */
 /* ---------------------------------------------------------------------- */
 

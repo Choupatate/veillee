@@ -1,4 +1,4 @@
-"""Reading a list of stories as a timeline (F5, F28, F29, F30, F58, F64, F67).
+"""Reading a list of stories as a timeline (F5, F28, F29, F30, F58, F64, F67, F72).
 
 Pure functions over `list[storage.Story]` and a date — no filesystem, no
 Flask, nothing to set up to test. They lived in `storage.py`, whose own
@@ -15,6 +15,7 @@ functions are always given a list that has already been through it.
 """
 
 import hashlib
+import re
 from datetime import date, datetime, timedelta
 from typing import Optional
 
@@ -290,3 +291,69 @@ def arrived(story: storage.Story) -> Optional[datetime]:
             moment = opens
     return moment
 
+
+
+# --- the year, bound (F72) ---------------------------------------------------
+
+# A photo in a story's text, as story markdown stores it: a bare filename
+# (media-links.js rewrites anything else on save). Only photos — a voice
+# memo is linked, not embedded, so it never matches.
+_PHOTO_REF = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
+_PHOTO_EXTENSIONS = (".jpg", ".jpeg", ".png")
+
+# What fits on a printed page as a contact sheet, and still says "a year"
+# rather than "the camera roll".
+YEAR_PHOTO_LIMIT = 12
+
+
+def years_with_pages(stories: list[storage.Story], today: Optional[date] = None) -> list[int]:
+    """The years that have at least one readable page, ascending — the
+    years that can be bound."""
+    return sorted({s.date.year for s in readable_stories(stories, today)})
+
+
+def year_of(stories: list[storage.Story], year: int, today: Optional[date] = None) -> list[storage.Story]:
+    """The readable pages of one calendar year, in reading order."""
+    return [s for s in readable_stories(stories, today) if s.date.year == year]
+
+
+def story_photos(story: storage.Story) -> list[str]:
+    """A story's photos, cover first then each one in its text, once each.
+    Needs the story's body; a story listed without one offers its cover."""
+    found = []
+    candidates = [story.cover] if story.cover else []
+    candidates += _PHOTO_REF.findall(story.body or "")
+    for name in candidates:
+        if (name not in found and storage.is_valid_filename(name)
+                and name.lower().endswith(_PHOTO_EXTENSIONS)):
+            found.append(name)
+    return found
+
+
+def year_photos(stories: list[storage.Story], limit: int = YEAR_PHOTO_LIMIT) -> list[tuple[storage.Story, str]]:
+    """The photos that stand for a year (FEATURES.md F72): up to `limit`,
+    spread across its months, returned in date order.
+
+    Picked a month at a time — each month's first photo, then each month's
+    second, and so on — so a fortnight's holiday with sixty photos cannot
+    crowd out the rest of the year. Within a month a story offers its cover
+    before the photos in its text, so the picture someone chose to stand
+    for a page is the one that stands for it here too.
+    """
+    by_month: dict[int, list[tuple[storage.Story, str]]] = {}
+    order: list[tuple[storage.Story, str]] = []
+    for story in stories:
+        for name in story_photos(story):
+            item = (story, name)
+            by_month.setdefault(story.date.month, []).append(item)
+            order.append(item)
+    queues = [by_month[m] for m in sorted(by_month)]
+    chosen = set()
+    depth = 0
+    while len(chosen) < limit and any(depth < len(q) for q in queues):
+        for queue in queues:
+            if depth < len(queue) and len(chosen) < limit:
+                chosen.add(id(queue[depth]))
+        depth += 1
+    picked = [item for item in order if id(item) in chosen]
+    return sorted(picked, key=lambda item: item[0].date)
