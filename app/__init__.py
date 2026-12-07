@@ -302,6 +302,9 @@ def create_app(test_config=None):
     app.jinja_env.globals["theme_img"] = theme_img
     app.jinja_env.globals["is_sealed"] = timeline.is_sealed
     app.jinja_env.globals["thumb_filename"] = storage.thumb_filename
+    # F67: what a timeline or story page tells visit.js.
+    app.jinja_env.globals["visit_data"] = views.visit_data
+    app.jinja_env.globals["arrival_seconds"] = views.arrival_seconds
     app.jinja_env.globals["_"] = i18n._
     app.jinja_env.globals["_n"] = i18n._n
     app.jinja_env.globals["LANGUAGES"] = i18n.LANGUAGES

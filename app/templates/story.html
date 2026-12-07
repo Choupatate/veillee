@@ -6,7 +6,7 @@
 {% if next_story %}<link rel="next" href="{{ url_for('pages.story', story_id=next_story.id) }}">{% endif %}
 {% endblock %}
 {% block content %}
-<article class="story"{% if author_color %} style="--author-color: {{ author_color }}"{% endif %}>
+<article class="story" data-story-id="{{ story.id }}"{% if author_color %} style="--author-color: {{ author_color }}"{% endif %}>
   {% include "_story_article.html" %}
   {% if memos %}
   <section class="story__listen" aria-labelledby="story-listen-heading"
@@ -55,4 +55,5 @@
 <script src="{{ url_for('static', filename='js/swipe-logic.js') }}"></script>
 <script src="{{ url_for('static', filename='js/story.js') }}"></script>
 <script src="{{ url_for('static', filename='js/memo-session.js') }}"></script>
+{% if not story.draft %}{% include "_visit.html" %}{% endif %}
 {% endblock %}

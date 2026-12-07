@@ -1,0 +1,6 @@
+{# F67: what this page tells visit.js — whose visit and the server's time
+   now. Rendered as data, like the i18n blob, so nothing here is an inline
+   script. Included by the timeline and the story page only. #}
+<script type="application/json" id="storybook-visit">{{ visit_data() | tojson }}</script>
+<script src="{{ url_for('static', filename='js/visit-logic.js') }}"></script>
+<script src="{{ url_for('static', filename='js/visit.js') }}"></script>

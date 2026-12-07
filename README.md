@@ -748,6 +748,19 @@ A scroll that drifts sideways, a swipe that starts at the very edge of the
 screen (that one is the phone's own Back), and a finger on a photo that has
 been opened big all stay what they were.
 
+### New since your last visit
+
+Come back to the book after a while and the top of the timeline lists what
+was added since you were last here — newest first, by title and the day it
+is about — and each of those pages carries a small **new** mark in the
+timeline itself until you open it. It matters more than it sounds: the
+timeline is in the order things *happened*, so a page written last night
+about a holiday two years ago lands two years down the list.
+
+The book itself keeps no record of who read what. Your own browser
+remembers when you were last here, so it is per device: a tablet knows what
+that tablet has shown. On the very first visit nothing is marked.
+
 ### Opening a page at random
 
 "Open a page at random" on the timeline, and "At random" on every story

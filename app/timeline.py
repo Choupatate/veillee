@@ -1,4 +1,4 @@
-"""Reading a list of stories as a timeline (F5, F28, F29, F30, F58, F64).
+"""Reading a list of stories as a timeline (F5, F28, F29, F30, F58, F64, F67).
 
 Pure functions over `list[storage.Story]` and a date — no filesystem, no
 Flask, nothing to set up to test. They lived in `storage.py`, whose own
@@ -270,3 +270,23 @@ def evening_reason(story: storage.Story, today: Optional[date] = None):
     if story.unlock is not None and 0 <= (today - story.unlock).days <= EVENING_LETTER_DAYS:
         return "letter", story.unlock
     return None, None
+
+
+def arrived(story: storage.Story) -> Optional[datetime]:
+    """When a story arrived in the book for its readers (FEATURES.md F67):
+    the moment it was published, or — for a sealed letter — the morning it
+    opens, if that is later. A letter written in 2026 for 2040 has nothing
+    to show anyone until 2040, and then it is the newest thing in the book.
+
+    None for a draft. Stories from before F67 have no `published` and are
+    taken to have arrived when they were created.
+    """
+    if story.draft:
+        return None
+    moment = story.published or story.created
+    if story.unlock:
+        opens = datetime.combine(story.unlock, datetime.min.time())
+        if moment is None or opens > moment:
+            moment = opens
+    return moment
+

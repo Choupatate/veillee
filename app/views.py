@@ -27,6 +27,8 @@ the unscoped alternatives in every route file *and in this one*, so moving
 them here did not move them out from under the ratchet.
 """
 
+from datetime import datetime
+
 from flask import (
     Blueprint,
     abort,
@@ -258,4 +260,26 @@ def other_people_refs(exclude_slug=None):
     return [
         person_ref(people_by_slug, p.slug) for p in all_people if p.slug != exclude_slug
     ]
+
+
+# --- F67: what is new since a reader's last visit ------------------------------
+
+
+def visit_data() -> dict:
+    """What a page tells `visit.js` about the visit it belongs to: whose
+    visit (`reader`, the account's person slug, or "" on a shared-password
+    book where everybody is the same reader) and the server's time now, in
+    whole seconds. Nothing here is stored — the reader's browser keeps its
+    own memory of when it was last here (see visit-logic.js on why)."""
+    reader = ""
+    if current_app.config["ACCOUNTS_ENABLED"]:
+        reader = session.get("person_slug") or ""
+    return {"reader": reader, "now": int(datetime.now().timestamp())}
+
+
+def arrival_seconds(story) -> int:
+    """`timeline.arrived`, as the same whole server seconds `visit_data`
+    gives `now` in; 0 for a story that has not arrived."""
+    moment = timeline.arrived(story)
+    return int(moment.timestamp()) if moment else 0
 

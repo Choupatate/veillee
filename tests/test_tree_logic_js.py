@@ -12,8 +12,10 @@ lock it holds (app/static/js/wake-lock.js), the theme menu's scheme
 cycle and press rules (app/static/js/theme-logic.js), the theme
 editor's preview colour maths (app/static/js/palette-logic.js), and an
 evening's page-turn and keep-awake rules (app/static/js/evening-logic.js),
-a story page's swipe rule (app/static/js/swipe-logic.js), and the EXIF
-date reader (app/static/js/photo-date.js) as part of the bare `pytest` run.
+a story page's swipe rule (app/static/js/swipe-logic.js), the EXIF date
+reader (app/static/js/photo-date.js), and what counts as new since a
+reader's last visit (app/static/js/visit-logic.js) as part of the bare
+`pytest` run.
 Skipped, not failed, when node isn't on PATH — the app has no Node
 dependency and never should; this just piggybacks on it being present
 in CI."""
@@ -178,6 +180,15 @@ def test_swipe_logic_pure_functions():
 def test_photo_date_pure_functions():
     result = subprocess.run(
         [NODE, "tests/js/photo_date_test.mjs"],
+        cwd=REPO_ROOT, capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.skipif(NODE is None, reason="node not available on PATH")
+def test_visit_logic_pure_functions():
+    result = subprocess.run(
+        [NODE, "tests/js/visit_logic_test.mjs"],
         cwd=REPO_ROOT, capture_output=True, text=True, timeout=30,
     )
     assert result.returncode == 0, result.stdout + result.stderr

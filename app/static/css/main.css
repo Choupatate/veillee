@@ -1065,6 +1065,71 @@ mark {
   color: var(--color-accent);
 }
 
+/* F67: what arrived since this reader's last visit. A card in the same
+   family as "on this day" above it — a way into the book, not a feed. */
+.timeline__since {
+  max-width: 40rem;
+  margin: 1.25rem auto 0;
+  padding: 0 1.25rem;
+}
+
+.timeline__since[hidden] {
+  display: none;
+}
+
+.timeline__since-heading {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-text-dim);
+}
+
+.timeline__since-list {
+  margin: 0;
+  padding: 0.5rem 0.85rem;
+  list-style: none;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-bg-raised);
+  border-radius: 0 0.4rem 0.4rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+}
+
+.timeline__since-list li {
+  padding: 0.3rem 0;
+  overflow-wrap: anywhere;
+}
+
+.timeline__since-list a {
+  color: var(--color-text);
+}
+
+.timeline__since-date,
+.timeline__since-more {
+  color: var(--color-text-dim);
+  font-size: 0.8125rem;
+}
+
+.timeline__since-more {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-sans);
+}
+
+.timeline__new-pill {
+  display: inline-block;
+  margin-left: 0.4em;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  letter-spacing: 0.03em;
+  padding: 0.05em 0.55em;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  vertical-align: 0.1em;
+}
+
 .timeline__nudge {
   max-width: 40rem;
   margin: 1.25rem auto 0;

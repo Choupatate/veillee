@@ -82,6 +82,11 @@ class Story:
     sources: list = None
     milestone: Optional[str] = None
     audience: list = None  # group slugs; empty means everyone (F40)
+    # When the story stopped being a draft (F67) — what "new since your last
+    # visit" measures, since `created` is when a draft was started and
+    # `date` is the day the memory is about. None on a draft, and on a
+    # story written before F67 existed (callers fall back to `created`).
+    published: Optional[datetime] = None
 
     def __post_init__(self):
         if self.people is None:
@@ -163,6 +168,7 @@ def _parse_post(story_id: str, post: frontmatter.Post, include_body: bool) -> St
     updated = metadata.get("updated")
     if isinstance(updated, str):
         updated = datetime.fromisoformat(updated)
+    published = _parse_datetime(metadata.get("published"))
     return Story(
         id=story_id,
         title=title,
@@ -181,7 +187,21 @@ def _parse_post(story_id: str, post: frontmatter.Post, include_body: bool) -> St
         sources=_parse_sources(metadata.get("sources")),
         milestone=_parse_milestone(metadata.get("milestone")),
         audience=parse_string_list(metadata.get("audience")),
+        published=None if metadata.get("draft") is True else published,
     )
+
+
+def _parse_datetime(value) -> Optional[datetime]:
+    """Tolerant parsing of an optional timestamp field: a hand-edited or
+    malformed value is treated as absent rather than raised."""
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, str):
+        try:
+            return datetime.fromisoformat(value)
+        except ValueError:
+            return None
+    return None
 
 
 MAX_TAGS = 20
@@ -320,12 +340,15 @@ def _write_index(stories_dir, story_id: str, title: str, story_date: date_cls,
                   unlock: Optional[date_cls] = None, archived: bool = False,
                   kind: str = "story", people: Optional[list] = None,
                   tags: Optional[list] = None, sources: Optional[list] = None,
-                  milestone: Optional[str] = None, audience: Optional[list] = None) -> None:
+                  milestone: Optional[str] = None, audience: Optional[list] = None,
+                  published: Optional[datetime] = None) -> None:
     post = frontmatter.Post(body)
     post["title"] = title
     post["date"] = story_date.isoformat()
     post["created"] = created.isoformat()
     post["updated"] = updated.isoformat()
+    if published and not draft:
+        post["published"] = published.isoformat()
     if cover:
         post["cover"] = cover
     if author:
@@ -380,7 +403,7 @@ def create_story(stories_dir, title: str, story_date: date_cls, body: str = "",
     _write_index(stories_dir, story_id, title, story_date, now, now, None, body, author=author,
                  draft=draft, unlock=unlock, archived=archived, kind=kind,
                  people=people, tags=tags, sources=sources, milestone=milestone,
-                 audience=audience)
+                 audience=audience, published=None if draft else now)
     return story_id
 
 
@@ -411,7 +434,18 @@ def save_story(stories_dir, story_id: str, title: str, story_date: date_cls,
     if existing is None:
         raise FileNotFoundError(story_id)
     _snapshot_version(stories_dir, story_id)
-    created = existing.created or datetime.now()
+    now = datetime.now()
+    created = existing.created or now
+    # F67: a story is published the moment it stops being a draft, and keeps
+    # that moment through every later edit — fixing a typo does not make a
+    # page new again. A story from before F67 is taken to have been
+    # published when it was created.
+    if draft:
+        published = None
+    elif existing.draft:
+        published = now
+    else:
+        published = existing.published or created
     if cover is None:
         cover = existing.cover
     if author is None:
@@ -426,10 +460,10 @@ def save_story(stories_dir, story_id: str, title: str, story_date: date_cls,
         milestone = existing.milestone
     if audience is None:
         audience = existing.audience
-    _write_index(stories_dir, story_id, title, story_date, created, datetime.now(), cover, body,
+    _write_index(stories_dir, story_id, title, story_date, created, now, cover, body,
                  author=author, draft=draft, unlock=unlock, archived=archived,
                  kind=existing.kind, people=people, tags=tags, sources=sources,
-                 milestone=milestone, audience=audience)
+                 milestone=milestone, audience=audience, published=published)
 
 
 # --- .versions/: every save keeps the one before it ---------------------------

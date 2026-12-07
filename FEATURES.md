@@ -165,6 +165,10 @@ complete rather than merely intended to be.
 - **F66** — Dated the day it happened: a photo's own EXIF date dates the
   instant or the new story it starts, before its folder is named, and only
   offers itself once somebody has picked a date on purpose
+- **F67** — New since your last visit: the timeline lists and marks what
+  arrived while a reader was away, remembered by their own browser rather
+  than by the book, with a `published` moment on each story to measure it
+  by
 
 # Feature spec — F1: Authors ("two voices, one book")
 
@@ -9254,3 +9258,98 @@ picking a date by hand an older photo only offered, and the offer worked)
 and at desktop width in the story editor in French (the first photo dated
 a new story and its folder `2023-06-18-…`; a second photo from 2021 only
 offered "Prendre cette date"). No console errors.
+
+## F67. New since your last visit
+
+A grandparent opening the book had no way to know what was new. The
+timeline is in the order things *happened*, so last night's page about a
+2022 holiday — and since F66, most catch-up pages are dated that way —
+landed two years down the list, between pages they had read long ago. The
+only way to find it was to remember the whole book.
+
+Now, coming back to the book, a reader finds a short card at the top of the
+timeline — *"3 new pages since your last visit"* — listing them by title and
+date (newest arrival first, five by name and *"…and 4 more, marked “new”
+below"* after that), and a small **new** pill on each of those entries in
+the timeline itself. A page stops being new once it has been opened. On a
+first visit nothing is marked: the whole book would be "new", which says
+nothing.
+
+### Design
+
+- **Remembered by the reader's browser, not by the book.** F64 settled
+  that the book keeps no log of its readers, and this would have been one:
+  who read what, and when. So the server stores nothing at all — a test
+  reads the timeline and a story and checks that not one file in the
+  stories folder changed — and the reader's own browser keeps
+  `{baseline, lastSeen, read}` in `localStorage` (through `SafeStorage`,
+  so private browsing just forgets). The honest consequence: it is per
+  device, not per person. A grandparent's tablet knows what that tablet
+  has shown.
+- **One key per reader.** With accounts on, the key carries the person's
+  slug (`storybook-visit:<slug>`), so two people sharing a tablet each keep
+  their own. With a shared password everybody is the same reader, so
+  there is one.
+- **A visit ends after an hour away.** Every timeline or story page moves
+  `lastSeen` on; a page opened an hour or more after the last one starts a
+  new visit, whose baseline is where the previous one ended, and forgets
+  what was opened in it. Reading a page, making tea and coming back is
+  still the same visit; this evening is not.
+- **Only the server's clock.** The page says what time it is
+  (`#storybook-visit`, a JSON blob like the i18n one, so no inline script)
+  and when each story arrived, both in whole server seconds. Comparing
+  against the phone's own clock would mark everything new, or nothing, for
+  a reader in another time zone from the book.
+- **"Arrived" is `published`, a new frontmatter field.** `created` is when
+  a draft was *started* — a draft written over a week and published
+  tonight would have arrived a week ago and been missed — and `updated`
+  moves with every typo fixed. So `save_story` stamps `published` the
+  moment a story stops being a draft and carries it through every later
+  edit; a draft has none. Stories from before this have none either, and
+  `timeline.arrived` treats them as published when they were created —
+  the first save after the upgrade writes that down.
+- **A sealed letter arrives the morning it opens** (`timeline.arrived`),
+  not when it was written: a letter for 2040 has nothing to show anyone
+  until 2040, and then it is the newest thing in the book. Until then its
+  entry carries no arrival time, title or date at all — nothing about a
+  sealed letter leaks into the page's attributes.
+- **Audience is already handled.** The timeline only ever renders what the
+  reader may see (F40), and the card is built from those entries, so a
+  page kept to a group is new only to its members.
+- **The decisions are pure and tested** (`visit-logic.js`, UMD); `visit.js`
+  reads the page and storage, and the timeline renders the card's words as
+  `data-` attributes so they are translated server-side like everything
+  else.
+
+### Scope cuts
+
+- **No count in the navigation, no badge, no notification.** A number in
+  the nav is an unread counter, and an unread counter is an engagement
+  mechanic. The card is there when somebody comes to read.
+- **No "mark all as read".** The card goes away by itself on the next
+  visit.
+- **Restoring a draft version** (F6/version history) of a published story
+  makes it a draft again, and publishing it once more makes it new again.
+  That is what happened to it, so it is left that way.
+
+### Tests
+
+`tests/js/visit_logic_test.mjs` (13 checks): a first visit marks nothing,
+unreadable state is a first visit, what arrived since the last visit is
+new and newest first, the same visit keeps its baseline, the hour limit at
+its boundary, a new visit forgets what was read, an opened page stops
+being new, a clock that went backwards, nothing from the future, entries
+with no time, the bounded read list, the summary's split, and the keys.
+`tests/test_new_since_last_visit.py` (17): `published` on create, on a
+draft, on publishing a draft, unchanged by an edit, the pre-F67 fallback
+and its being written down, a hand-mangled value; `arrived` for published,
+draft, sealed and already-open letters; the timeline's attributes, the
+server's `now`, a sealed letter giving nothing away, the story page's
+visit data, an empty book, the reader key with accounts on, and the
+stories folder left untouched by reading.
+
+Verified in headless Chromium at 390px, in French: a first visit showed
+nothing; with the last visit moved two days back, the card listed the
+pages added since, newest first, with the rest counted and every one of
+them pilled in the timeline; opening one from the card and coming back
+took it off both. No console errors.

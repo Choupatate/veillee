@@ -1088,4 +1088,10 @@ TRANSLATIONS_FR = {
     "Use that date": "Prendre cette date",
     "Dated {date}, from the photo.": "Daté du {date}, d'après la photo.",
     "This photo was taken on {date}.": "Cette photo a été prise le {date}.",
+    # F67: new since your last visit.
+    "A new page since your last visit": "Une nouvelle page depuis votre dernière visite",
+    "{n} new pages since your last visit": "{n} nouvelles pages depuis votre dernière visite",
+    "…and one more, marked “new” below.": "…et une autre, marquée « nouveau » plus bas.",
+    "…and {n} more, marked “new” below.": "…et {n} autres, marquées « nouveau » plus bas.",
+    "new": "nouveau",
 }
