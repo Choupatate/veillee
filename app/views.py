@@ -27,6 +27,8 @@ the unscoped alternatives in every route file *and in this one*, so moving
 them here did not move them out from under the ratchet.
 """
 
+from datetime import datetime
+
 from flask import (
     Blueprint,
     abort,
@@ -258,4 +260,51 @@ def other_people_refs(exclude_slug=None):
     return [
         person_ref(people_by_slug, p.slug) for p in all_people if p.slug != exclude_slug
     ]
+
+
+# --- F67: what is new since a reader's last visit ------------------------------
+
+
+def visit_data() -> dict:
+    """What a page tells `visit.js` about the visit it belongs to: whose
+    visit (`reader`, the account's person slug, or "" on a shared-password
+    book where everybody is the same reader) and the server's time now, in
+    whole seconds. Nothing here is stored — the reader's browser keeps its
+    own memory of when it was last here (see visit-logic.js on why)."""
+    reader = ""
+    if current_app.config["ACCOUNTS_ENABLED"]:
+        reader = session.get("person_slug") or ""
+    return {"reader": reader, "now": int(datetime.now().timestamp())}
+
+
+def arrival_seconds(story) -> int:
+    """`timeline.arrived`, as the same whole server seconds `visit_data`
+    gives `now` in; 0 for a story that has not arrived."""
+    moment = timeline.arrived(story)
+    return int(moment.timestamp()) if moment else 0
+
+
+# --- F69: a page answered by another page --------------------------------------
+
+
+def _readable_by_id() -> dict:
+    """The viewer's readable stories by id, once per request — the answer
+    links on a page (and on every page of the book view) are looked up here
+    rather than by reloading the story list for each one."""
+    if "readable_by_id" not in g.__dict__:
+        g.readable_by_id = {s.id: s for s in timeline.readable_stories(visible_stories())}
+    return g.readable_by_id
+
+
+def answered_story(story):
+    """The page `story` answers, if the viewer can read it, else None — an
+    answer to a story kept from you says nothing about what it answers."""
+    if not getattr(story, "answers", None):
+        return None
+    return _readable_by_id().get(story.answers)
+
+
+def answers_to(story) -> list:
+    """The readable pages that answer `story`, in the book's order."""
+    return [s for s in _readable_by_id().values() if s.answers == story.id]
 

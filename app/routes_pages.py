@@ -35,7 +35,9 @@ from flask import (
     url_for,
 )
 
-from . import backup, epub, groups, i18n, life_events, people, prompts, settings, storage
+from . import (
+    backup, epub, groups, i18n, life_events, people, prompts, questions, settings, storage,
+)
 
 # By name rather than `from . import timeline`: the timeline *page* route
 # below is `def timeline()`, and its endpoint is `pages.timeline` in a
@@ -53,6 +55,10 @@ from .timeline import (
     on_this_day,
     readable_stories,
     stories_with_milestones,
+    story_photos,
+    year_of,
+    year_photos,
+    years_with_pages,
 )
 from .auth import admin_required_in_accounts_mode, login_required
 from .rendering import render_markdown
@@ -108,8 +114,30 @@ def timeline():
         )
         if backup_months is None or backup_months < BACKUP_NUDGE_MONTHS:
             backup_months = None
+    # F70: answers waiting for their asker to read them. With accounts on,
+    # shown to the person who asked (and to nobody else, who did not ask);
+    # always only when the reader may see the draft itself.
+    visible_ids = {s.id for s in all_stories}
+    waiting_answers = [
+        q for q in questions.waiting_drafts(current_app.config["STORIES_DIR"])
+        if q.story_id in visible_ids and (
+            not current_app.config["ACCOUNTS_ENABLED"]
+            or q.asker is None or q.asker == session.get("person_slug")
+        )
+    ]
+    # F72: a year that has pages can be bound; in December the year now
+    # ending is offered, and in January the one just ended.
+    bound_years = set(years_with_pages(all_stories, today))
+    year_to_bind = None
+    if today.month == 12 and today.year in bound_years:
+        year_to_bind = today.year
+    elif today.month == 1 and today.year - 1 in bound_years:
+        year_to_bind = today.year - 1
     return render_template(
         "timeline.html",
+        bound_years=bound_years,
+        year_to_bind=year_to_bind,
+        waiting_answers=waiting_answers,
         years=sorted(years.items()),
         stories=stories,
         authors=authors,
@@ -392,14 +420,11 @@ def manifest():
     return response
 
 
-@bp.route("/book")
-@login_required
-def book():
-    """The whole book on one page, for reading and printing (FEATURES.md F10).
-    A year-chapter title page (FEATURES.md F31) precedes the first entry of
-    each calendar year, one per year rather than one per story."""
+def _book_entries(readable, chapters=True):
+    """What /book and /year/<year> print, one dict per page: the full story,
+    its rendered text, its author's colour, and — with `chapters` — the
+    year-chapter title (F31) before the first page of each year."""
     stories_dir = current_app.config["STORIES_DIR"]
-    readable = readable_stories(visible_stories())
     authors, author_colors = authors_and_colors()
     birthdate = settings.book("BIRTHDATE")
     entries = []
@@ -409,18 +434,55 @@ def book():
         body_html = render_markdown(full.body, f"/story/{full.id}/media")
         author_color = color_for_author(authors, author_colors, full.author)
         year = full.date.year
+        new_year = chapters and year != prev_year
         entries.append({
             "story": full, "body_html": body_html, "author_color": author_color,
-            "chapter_year": year if year != prev_year else None,
-            "chapter_age": i18n.age_label(birthdate, full.date, i18n.current_language()) if birthdate else None,
+            "chapter_year": year if new_year else None,
+            "chapter_age": (i18n.age_label(birthdate, full.date, i18n.current_language())
+                            if birthdate and new_year else None),
         })
         prev_year = year
+    return entries
+
+
+def _epub_response(title, readable, filename_stem):
+    """`readable` as a downloadable EPUB — the whole book or one year."""
+    stories_dir = current_app.config["STORIES_DIR"]
+    entries = [{"story": e["story"], "body_html": e["body_html"]}
+               for e in _book_entries(readable, chapters=False)]
+
+    def image_loader(story_id, filename):
+        if not storage.is_valid_story_id(story_id) or not storage.is_valid_filename(filename):
+            return None
+        path = stories_dir / story_id / filename
+        return path.read_bytes() if path.is_file() else None
+
+    buf = epub.build_epub(
+        title,
+        readable[0].date.year if readable else None,
+        readable[-1].date.year if readable else None,
+        settings.book("AUTHORS") or [],
+        entries,
+        image_loader,
+    )
+    filename = f"{storage.slugify(filename_stem)}.epub"
+    return send_file(buf, mimetype=epub.MIMETYPE, as_attachment=True, download_name=filename)
+
+
+@bp.route("/book")
+@login_required
+def book():
+    """The whole book on one page, for reading and printing (FEATURES.md F10).
+    A year-chapter title page (FEATURES.md F31) precedes the first entry of
+    each calendar year, one per year rather than one per story."""
+    readable = readable_stories(visible_stories())
+    authors, _ = authors_and_colors()
     people_by_slug = {p.slug: p for p in people.list_people(current_people_dir())}
     return render_template(
         "book.html",
-        entries=entries,
+        entries=_book_entries(readable),
         authors=authors,
-        birthdate=birthdate,
+        birthdate=settings.book("BIRTHDATE"),
         min_year=readable[0].date.year if readable else None,
         max_year=readable[-1].date.year if readable else None,
         people_by_slug=people_by_slug,
@@ -432,32 +494,67 @@ def book():
 def book_epub():
     """The whole book as a downloadable EPUB (readable in any e-reader app,
     unlike the browser-print PDF flow at /book)."""
-    stories_dir = current_app.config["STORIES_DIR"]
     readable = readable_stories(visible_stories())
-    authors = settings.book("AUTHORS") or []
-    entries = []
-    for s in readable:
-        full = storage.get_story(stories_dir, s.id)
-        body_html = render_markdown(full.body, f"/story/{full.id}/media")
-        entries.append({"story": full, "body_html": body_html})
-
-    def image_loader(story_id, filename):
-        if not storage.is_valid_story_id(story_id) or not storage.is_valid_filename(filename):
-            return None
-        path = stories_dir / story_id / filename
-        return path.read_bytes() if path.is_file() else None
-
     title = settings.book("TITLE") or i18n._("Veillée")
-    buf = epub.build_epub(
-        title,
-        readable[0].date.year if readable else None,
-        readable[-1].date.year if readable else None,
-        authors,
-        entries,
-        image_loader,
+    return _epub_response(title, readable, title)
+
+
+def _year_or_404(year):
+    """The readable pages of `year` the viewer may see, or a 404 — a year
+    with nothing in it has nothing to bind."""
+    all_stories = visible_stories()
+    pages = year_of(all_stories, year)
+    if not pages:
+        abort(404)
+    return all_stories, pages
+
+
+@bp.route("/year/<int:year>")
+@login_required
+def year_bound(year):
+    """One year of the book, bound (FEATURES.md F72): a cover, the photos
+    that stand for the year, its firsts, then every page — to read through,
+    print, or carry away as an EPUB."""
+    all_stories, pages = _year_or_404(year)
+    entries = _book_entries(pages, chapters=False)
+    full = [e["story"] for e in entries]
+    authors, _ = authors_and_colors()
+    birthdate = settings.book("BIRTHDATE")
+    lang = i18n.current_language()
+    age_from = age_to = None
+    if birthdate and pages[0].date >= birthdate:
+        age_from = i18n.age_label(birthdate, pages[0].date, lang)
+        age_to = i18n.age_label(birthdate, pages[-1].date, lang)
+    voices = sorted({s.author for s in full if s.author})
+    years = years_with_pages(all_stories)
+    index = years.index(year)
+    people_by_slug = {p.slug: p for p in people.list_people(current_people_dir())}
+    return render_template(
+        "year.html",
+        year=year,
+        entries=entries,
+        photos=year_photos(full),
+        photo_count=sum(len(story_photos(s)) for s in full),
+        page_count=len(full),
+        voices=[a for a in authors if a["name"] in voices] if authors else [],
+        firsts=[s for s in full if s.milestone],
+        age_from=age_from,
+        age_to=age_to,
+        prev_year=years[index - 1] if index > 0 else None,
+        next_year=years[index + 1] if index + 1 < len(years) else None,
+        authors=authors,
+        birthdate=birthdate,
+        people_by_slug=people_by_slug,
     )
-    filename = f"{storage.slugify(title)}.epub"
-    return send_file(buf, mimetype=epub.MIMETYPE, as_attachment=True, download_name=filename)
+
+
+@bp.route("/year/<int:year>.epub")
+@login_required
+def year_epub(year):
+    """One year as an EPUB, titled with the book's title and the year."""
+    _, pages = _year_or_404(year)
+    title = settings.book("TITLE") or i18n._("Veillée")
+    return _epub_response(f"{title} — {year}", pages, f"{title} {year}")
 
 
 def _export_is_scoped():
@@ -693,12 +790,20 @@ def share_target():
     # the folder exists on disk from this line onward, so if saving the
     # body fails the story left behind is still a draft rather than a blank
     # published page. The save is what the draft test actually pins.
-    story_id = storage.create_story(stories_dir, title, date.today(), "", draft=True)
+    # F66: dated the day the photo was taken, not the day it was shared —
+    # and decided before the folder is made, because the folder's name is
+    # the date and never changes. The earliest of several, so a share of a
+    # weekend lands on its Saturday.
+    shared_files = [
+        f for f in request.files.getlist(SHARE_FILES_FIELD) if f and f.filename
+    ]
+    taken = [d for d in (storage.photo_taken_on(f) for f in shared_files) if d]
+    story_date = min(taken) if taken else date.today()
+
+    story_id = storage.create_story(stories_dir, title, story_date, "", draft=True)
 
     body = []
-    for file_storage in request.files.getlist(SHARE_FILES_FIELD):
-        if not file_storage or not file_storage.filename:
-            continue
+    for file_storage in shared_files:
         try:
             filename = storage.save_image(stories_dir, story_id, file_storage)
         except Exception:
@@ -714,7 +819,7 @@ def share_target():
             body.append(extra)
 
     storage.save_story(
-        stories_dir, story_id, title, date.today(), "\n\n".join(body), draft=True,
+        stories_dir, story_id, title, story_date, "\n\n".join(body), draft=True,
     )
     return redirect(url_for("pages.edit_story", story_id=story_id))
 
@@ -744,10 +849,22 @@ def new_story():
     authors = settings.book("AUTHORS") or []
     prompt_list = prompts.load_prompts(current_app.config["STORIES_DIR"])
     initial_prompt = random.choice(prompt_list) if prompt_list else None
+    # F69: `?answers=<id>` starts another voice's memory of that page — dated
+    # the same day so it sits beside it, and kept to the same people, so an
+    # answer cannot carry a scoped page's story further than the page went.
+    # Anything that is not a page this reader can read starts a plain story.
+    answering = None
+    answers_id = request.args.get("answers", "")
+    if answers_id and storage.is_valid_story_id(answers_id):
+        answering = next(
+            (s for s in readable_stories(visible_stories()) if s.id == answers_id),
+            None,
+        )
     return render_template(
-        "editor.html", story=None, today=date.today(), authors=authors,
-        prompts=prompt_list, initial_prompt=initial_prompt, memos=[],
+        "editor.html", story=None, today=answering.date if answering else date.today(),
+        authors=authors, prompts=prompt_list, initial_prompt=initial_prompt, memos=[],
         all_people=other_people_refs(), all_groups=available_groups(),
+        answering=answering,
     )
 
 
@@ -759,6 +876,17 @@ def new_instant():
         "instant.html", today=date.today(), authors=authors,
         all_groups=available_groups(),
     )
+
+
+@bp.route("/catch-up")
+@login_required
+def catch_up():
+    """F71: many photos at once, one draft instant per day they were taken.
+    The page only draws the form; catchup.js does the work through the same
+    API the instant form uses, so there is nothing new on the server to
+    trust or to keep in step."""
+    authors = settings.book("AUTHORS") or []
+    return render_template("catchup.html", today=date.today(), authors=authors)
 
 
 @bp.route("/edit/<story_id>")

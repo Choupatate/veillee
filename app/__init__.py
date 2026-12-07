@@ -27,6 +27,9 @@ MAX_CONTENT_LENGTH = 128 * 1024 * 1024
 # data: because the vendored Toast UI CSS embeds its icons that way.
 # style-src allows inline styles for the --author-color / --photo-sepia
 # custom-property attributes templates set.
+# frame-ancestors is 'self', not 'none', for one reason: the listening bar
+# (F73) opens pages in a frame of the book's own while a memo plays. Any
+# other site is still refused, which is the whole of clickjacking defence.
 _CSP = (
     "default-src 'self'; "
     "script-src 'self'; "
@@ -37,7 +40,7 @@ _CSP = (
     "object-src 'none'; "
     "base-uri 'self'; "
     "form-action 'self'; "
-    "frame-ancestors 'none'"
+    "frame-ancestors 'self'"
 )
 
 _HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
@@ -222,7 +225,7 @@ def create_app(test_config=None):
     from . import auth, i18n, routes_api, storage, timeline, views
 
     # Every page route registers onto the one `pages` blueprint `views.py`
-    # defines, so which of these six files a route's code sits in never
+    # defines, so which of these files a route's code sits in never
     # reaches `url_for("pages.xxx")`. They are imported for that side
     # effect and nothing else — which is why they are imported here rather
     # than from the bottom of one of them, where they used to be: a file
@@ -234,6 +237,7 @@ def create_app(test_config=None):
         routes_groups,
         routes_pages,
         routes_people,
+        routes_questions,
         routes_settings,
         routes_themes,
     )
@@ -302,6 +306,12 @@ def create_app(test_config=None):
     app.jinja_env.globals["theme_img"] = theme_img
     app.jinja_env.globals["is_sealed"] = timeline.is_sealed
     app.jinja_env.globals["thumb_filename"] = storage.thumb_filename
+    # F67: what a timeline or story page tells visit.js.
+    app.jinja_env.globals["visit_data"] = views.visit_data
+    app.jinja_env.globals["arrival_seconds"] = views.arrival_seconds
+    # F69: the page a story answers, and the pages answering it.
+    app.jinja_env.globals["answered_story"] = views.answered_story
+    app.jinja_env.globals["answers_to"] = views.answers_to
     app.jinja_env.globals["_"] = i18n._
     app.jinja_env.globals["_n"] = i18n._n
     app.jinja_env.globals["LANGUAGES"] = i18n.LANGUAGES
@@ -384,7 +394,7 @@ def create_app(test_config=None):
         their long cache but get the same protective headers."""
         response.headers.setdefault("Content-Security-Policy", _CSP)
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
-        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         response.headers.setdefault("Referrer-Policy", "same-origin")
         if app.config["SESSION_COOKIE_SECURE"]:
             # Only meaningful (and only sent) when the operator says the

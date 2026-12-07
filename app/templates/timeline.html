@@ -47,10 +47,36 @@
   {% endfor %}
 </div>
 {% endif %}
+{# F67: filled by visit.js from the entries below, for a reader coming back
+   to the book. Hidden until then, and for good on a first visit. #}
+<section class="timeline__since" id="timeline-since" hidden aria-labelledby="timeline-since-heading">
+  <h2 class="timeline__since-heading" id="timeline-since-heading"
+      data-one="{{ _('A new page since your last visit') }}"
+      data-many="{{ _('{n} new pages since your last visit') }}"></h2>
+  <ul class="timeline__since-list"></ul>
+  <p class="timeline__since-more" data-one="{{ _('…and one more, marked “new” below.') }}"
+     data-many="{{ _('…and {n} more, marked “new” below.') }}" hidden></p>
+</section>
+<template id="timeline-new-pill"><span class="timeline__new-pill">{{ _("new") }}</span></template>
+{# F70: an answer is a draft until the asker has read it. #}
+{% for q in waiting_answers %}
+<p class="timeline__nudge timeline__nudge--answer">
+  {{ _("{name} answered “{question}” —", name=q.to, question=q.text|truncate(80, True, '…')) }}
+  <a href="{{ url_for('pages.edit_story', story_id=q.story_id) }}">{{ _("read it, and publish it.") }}</a>
+</p>
+{% endfor %}
+{% if year_to_bind %}
+<p class="timeline__nudge timeline__nudge--year">
+  {{ _("{year} is nearly a whole chapter —", year=year_to_bind) if year_to_bind == today.year else _("{year} is a whole chapter now —", year=year_to_bind) }}
+  <a href="{{ url_for('pages.year_bound', year=year_to_bind) }}">{{ _("read it bound, or print it.") }}</a>
+</p>
+{% endif %}
 {% if quiet_months %}
 <p class="timeline__nudge">
   {{ _n("Nothing new in {n} month —", "Nothing new in {n} months —", quiet_months) }}
   <a href="{{ url_for('pages.new_story') }}">{{ _("a little story?") }}</a>
+  {# F71: a quiet spell is usually a camera roll nobody has sorted. #}
+  {{ _("Or") }} <a href="{{ url_for('pages.catch_up') }}">{{ _("catch up from your photos.") }}</a>
 </p>
 {% endif %}
 {% if backup_months %}
@@ -78,8 +104,17 @@
 <div class="timeline__toolbar">
   <input type="search" id="timeline-search" class="timeline__search"
          placeholder="{{ _('Search titles, tags, people…') }}" aria-label="{{ _('Search stories by title, tag, or person') }}">
+  {# F68: shown by keep.js once this reader keeps at least one page here. #}
+  <button type="button" id="timeline-kept-filter" class="btn editor__toggle-chip timeline__kept-filter"
+          aria-pressed="false" hidden>
+    <svg class="keep-ribbon" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true" focusable="false"><path d="M1 1h10v14l-5-3.6L1 15z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>{{ _("Pages I keep") }} <span class="timeline__kept-count"></span>
+  </button>
   <a href="#" id="timeline-jump-latest" class="timeline__jump">{{ _("Jump to the latest ↓") }}</a>
 </div>
+<p class="timeline__kept-note" id="timeline-kept-note" hidden>
+  {{ _("Only the pages you keep. They are kept on this device, and nobody else sees them.") }}
+</p>
+<template id="timeline-kept-ribbon"><span class="timeline__kept-mark" title="{{ _('Kept') }}"><svg class="keep-ribbon" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true" focusable="false"><path d="M1 1h10v14l-5-3.6L1 15z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span></template>
 <p class="timeline__search-empty" id="timeline-search-empty" hidden>
   {{ _("No stories match") }} &ldquo;<span id="timeline-search-empty-query"></span>&rdquo;.
 </p>
@@ -88,13 +123,21 @@
   <ol class="timeline__list">
     {% for year, year_stories in years %}
     <li class="timeline__year-marker" id="year-{{ year }}" data-year="{{ year }}">
+      {% if year in bound_years %}
+      {# F72: the year, bound — a cover, its photos, its firsts, its pages. #}
+      <a class="timeline__year-label timeline__year-link" href="{{ url_for('pages.year_bound', year=year) }}"
+         title="{{ _('{year}, bound', year=year) }}">{{ year }}</a>
+      {% else %}
       <span class="timeline__year-label">{{ year }}</span>
+      {% endif %}
     </li>
     {% for story in year_stories %}
     {% set has_author = authors and story.author %}
     {% set author_color = author_colors.get(story.author) if has_author else None %}
     {% set sealed = is_sealed(story, today) %}
-    <li class="timeline__entry"{% if author_color %} style="--author-color: {{ author_color }}"{% endif %}>
+    <li class="timeline__entry"{% if author_color %} style="--author-color: {{ author_color }}"{% endif %}
+        data-story-id="{{ story.id }}"{% if not sealed %} data-arrived="{{ arrival_seconds(story) }}"
+        data-title="{{ story.title }}" data-date-label="{{ story.date|longdate }}"{% endif %}>
       <a class="timeline__link" href="{{ url_for('pages.story', story_id=story.id) }}">
         {% if sealed %}
         <span class="timeline__envelope" aria-hidden="true">
@@ -162,6 +205,8 @@
   {% endif %}
   <a href="{{ url_for('pages.evening') }}">{{ _("Read together tonight") }}</a>
   &middot;
+  <a href="{{ url_for('pages.questions_page') }}">{{ _("Ask the family a question") }}</a>
+  &middot;
   <a href="{{ url_for('pages.random_page') }}">{{ _("Open a page at random") }}</a>
   &middot;
   <a href="{{ url_for('pages.book') }}">{{ _("Read as a book") }}</a>
@@ -183,4 +228,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/timeline.js') }}"></script>
+{% if stories %}{% include "_visit.html" %}{% endif %}
 {% endblock %}

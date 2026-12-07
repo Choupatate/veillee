@@ -294,7 +294,7 @@ def test_sealed_story_page_never_shows_memos(auth_client, stories_dir):
     (stories_dir / story_id / "memo-001.webm").write_bytes(b"a")
     resp = auth_client.get(f"/story/{story_id}")
     html = resp.data.decode()
-    assert "Listen" not in html
+    assert "story-listen-heading" not in html  # the section, not the bar's label (F73)
     assert "memo-001.webm" not in html
 
 

@@ -6,7 +6,7 @@
 {% if next_story %}<link rel="next" href="{{ url_for('pages.story', story_id=next_story.id) }}">{% endif %}
 {% endblock %}
 {% block content %}
-<article class="story"{% if author_color %} style="--author-color: {{ author_color }}"{% endif %}>
+<article class="story" data-story-id="{{ story.id }}"{% if author_color %} style="--author-color: {{ author_color }}"{% endif %}>
   {% include "_story_article.html" %}
   {% if memos %}
   <section class="story__listen" aria-labelledby="story-listen-heading"
@@ -17,7 +17,9 @@
     <h2 class="story__listen-heading" id="story-listen-heading">{{ _("Listen") }}</h2>
     {% for memo in memos %}
     <div class="story__memo">
-      <audio controls preload="none" src="{{ url_for('pages.story_media', story_id=story.id, filename=memo.filename) }}"></audio>
+      <audio controls preload="none" src="{{ url_for('pages.story_media', story_id=story.id, filename=memo.filename) }}"
+             data-player data-player-title="{{ story.title }}" data-player-book="{{ app_title }}"
+             data-player-artwork="{{ url_for('static', filename='icons/icon-512.png') }}"></audio>
       {% if memo.transcript %}
       <details class="story__transcript">
         <summary>{{ _("Transcript") }}</summary>
@@ -32,6 +34,27 @@
     {% endfor %}
   </section>
   {% endif %}
+  {# F69: the other voices that remember this page. #}
+  {% set answers = answers_to(story) %}
+  {% if answers or (session.get('authed') and not story.draft and not story.archived) %}
+  <section class="story__voices" aria-labelledby="story-voices-heading">
+    {% if answers %}
+    <h2 class="story__voices-heading" id="story-voices-heading">{{ _("Remembered too") }}</h2>
+    <ul class="story__voices-list">
+      {% for a in answers %}
+      <li><a href="{{ url_for('pages.story', story_id=a.id) }}">{{ a.title }}</a>{% if a.author %} <span class="story__voices-author">&middot; {{ a.author }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if session.get('authed') and not story.draft and not story.archived %}
+    <p class="story__answer-links">
+      <a class="story__answer-link" {% if not answers %}id="story-voices-heading" {% endif %}href="{{ url_for('pages.new_story', answers=story.id) }}">{{ _("Add your memory of this") }} &rsaquo;</a>
+      {# F70: or ask somebody outside the book for theirs. #}
+      <a class="story__answer-link" href="{{ url_for('pages.questions_page', about=story.id) }}">{{ _("Ask someone for theirs") }} &rsaquo;</a>
+    </p>
+    {% endif %}
+  </section>
+  {% endif %}
   <footer class="story__footer">
     <nav class="story__pagenav" aria-label="{{ _('Story navigation') }}">
       {% if prev_story %}
@@ -44,6 +67,11 @@
     </nav>
     <div class="story__navrow">
       <a class="story__back" href="{{ url_for('pages.timeline') }}">&lsaquo; {{ _("Timeline") }}</a>
+      {# F68: shown by keep.js, which is what remembers it. #}
+      <button type="button" id="story-keep" class="btn editor__toggle-chip story__keep" aria-pressed="false"
+              data-on="{{ _('Kept') }}" data-off="{{ _('Keep this page') }}" hidden>
+        <svg class="keep-ribbon" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true" focusable="false"><path d="M1 1h10v14l-5-3.6L1 15z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="story__keep-label">{{ _("Keep this page") }}</span>
+      </button>
       {% if session.get('authed') %}
       <a class="story__edit" href="{{ url_for('pages.edit_story', story_id=story.id) }}">{{ _("Edit") }}</a>
       {% endif %}
@@ -52,6 +80,8 @@
 </article>
 {% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/swipe-logic.js') }}"></script>
 <script src="{{ url_for('static', filename='js/story.js') }}"></script>
 <script src="{{ url_for('static', filename='js/memo-session.js') }}"></script>
+{% if not story.draft %}{% include "_visit.html" %}{% endif %}
 {% endblock %}

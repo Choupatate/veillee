@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Thank you") }} — {{ app_title }}{% endblock %}
+{% block body_class %}page-login{% endblock %}
+{% block content %}
+<div class="login">
+  <h1 class="login__title">{{ _("Thank you") }}</h1>
+  <p class="login__subtitle">
+    {% if question.asked_by %}
+    {{ _("Your answer is with {name} now. It becomes a page of the book once they have read it.", name=question.asked_by) }}
+    {% else %}
+    {{ _("Your answer has been sent. It becomes a page of the book once it has been read.") }}
+    {% endif %}
+  </p>
+</div>
+{% endblock %}

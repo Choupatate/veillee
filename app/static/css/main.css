@@ -54,6 +54,247 @@ html, body {
   }
 }
 
+/* F68: the ribbon a kept page wears. Outlined until it is kept; the
+   pressed toggle and the timeline mark fill it. */
+.keep-ribbon {
+  flex: none;
+  fill: none;
+  vertical-align: -0.15em;
+}
+
+[aria-pressed="true"] > .keep-ribbon,
+.timeline__kept-mark .keep-ribbon {
+  fill: currentColor;
+}
+
+.story__keep,
+.timeline__kept-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.story__keep[hidden],
+.timeline__kept-filter[hidden] {
+  display: none;
+}
+
+.timeline__kept-mark {
+  color: var(--color-accent);
+  margin-right: 0.35em;
+}
+
+.timeline__kept-note {
+  max-width: 40rem;
+  margin: 0.5rem auto 0;
+  padding: 0 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--color-text-dim);
+}
+
+/* F69: a page answered by another page. */
+.story__answering,
+.editor__answering {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-text-dim);
+}
+
+.editor__answering {
+  margin: 0 0 0.75rem;
+}
+
+.story__voices {
+  margin: 2.5rem 0 0;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-bg-raised);
+  border-radius: 0 0.4rem 0.4rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+}
+
+.story__voices-heading {
+  margin: 0 0 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-text-dim);
+}
+
+.story__voices-list {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.story__voices-list li {
+  padding: 0.25rem 0;
+}
+
+.story__voices-list a {
+  color: var(--color-text);
+}
+
+.story__voices-author {
+  color: var(--color-text-dim);
+}
+
+.story__answer-links {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.story__answer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent);
+}
+
+/* F70: asking the family a question. */
+.question__from {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-text-dim);
+}
+
+.question__text {
+  margin: 0.5rem 0 0.25rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.question__about,
+.question__hint,
+.questions__about,
+.questions__hint {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--color-text-dim);
+}
+
+.question__answer {
+  min-height: 12rem;
+}
+
+.questions__row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.questions__row-meta {
+  font-size: 0.8125rem;
+  color: var(--color-text-dim);
+}
+
+/* F71: catching up from a pile of photos. */
+.catchup {
+  max-width: 40rem;
+  margin: 1.5rem auto;
+  padding: 0 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.catchup__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+}
+
+.catchup__hint,
+.catchup__status,
+.catchup__undated,
+.catchup__done {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-text-dim);
+}
+
+.catchup__status--error {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.catchup__pick {
+  align-self: flex-start;
+  position: relative;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.catchup__days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.catchup__day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-bg-raised);
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+
+.catchup__date {
+  align-self: flex-start;
+}
+
+.catchup__thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.4rem;
+}
+
+.catchup__thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.3rem;
+  display: block;
+}
+
+.catchup__thumb--name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: var(--color-bg);
+  color: var(--color-text-dim);
+}
+
+.catchup__done a {
+  margin-left: 0.4rem;
+}
+
+.catchup [hidden] {
+  display: none;
+}
+
 /* ---------------------------------------------------------------------- */
 /* F17: hand-drawn visual identity ("le style du ranch")                   */
 /*                                                                          */
@@ -1063,6 +1304,71 @@ mark {
   align-items: center;
   min-height: 44px;
   color: var(--color-accent);
+}
+
+/* F67: what arrived since this reader's last visit. A card in the same
+   family as "on this day" above it — a way into the book, not a feed. */
+.timeline__since {
+  max-width: 40rem;
+  margin: 1.25rem auto 0;
+  padding: 0 1.25rem;
+}
+
+.timeline__since[hidden] {
+  display: none;
+}
+
+.timeline__since-heading {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-text-dim);
+}
+
+.timeline__since-list {
+  margin: 0;
+  padding: 0.5rem 0.85rem;
+  list-style: none;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-bg-raised);
+  border-radius: 0 0.4rem 0.4rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+}
+
+.timeline__since-list li {
+  padding: 0.3rem 0;
+  overflow-wrap: anywhere;
+}
+
+.timeline__since-list a {
+  color: var(--color-text);
+}
+
+.timeline__since-date,
+.timeline__since-more {
+  color: var(--color-text-dim);
+  font-size: 0.8125rem;
+}
+
+.timeline__since-more {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-sans);
+}
+
+.timeline__new-pill {
+  display: inline-block;
+  margin-left: 0.4em;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  letter-spacing: 0.03em;
+  padding: 0.05em 0.55em;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  vertical-align: 0.1em;
 }
 
 .timeline__nudge {
@@ -2811,6 +3117,306 @@ img.person-family__thumb {
 }
 
 /* ---------------------------------------------------------------------- */
+/* The listening bar (F73)                                                 */
+
+.player {
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 0.5rem 0.5rem 0.5rem 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  font-family: var(--font-sans);
+}
+
+.player[hidden] {
+  display: none;
+}
+
+/* Room at the foot of every page for the bar, so it never covers the
+   last line of a story or the footer links. */
+.has-player body,
+.in-player-frame body {
+  padding-bottom: 5.5rem;
+}
+
+.player__toggle,
+.player__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+}
+
+.player__toggle {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.player__icon {
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-style: solid;
+  border-width: 8px 0 8px 13px;
+  border-color: transparent transparent transparent currentColor;
+}
+
+.player__toggle--playing .player__icon {
+  width: 13px;
+  height: 16px;
+  margin-left: 0;
+  border: none;
+  border-left: 4px solid currentColor;
+  border-right: 4px solid currentColor;
+}
+
+.player__close {
+  background: none;
+  color: var(--color-text-dim);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.player__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.player__title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.player__title[href]:hover {
+  text-decoration: underline;
+}
+
+.player__progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.player__seek {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--color-accent);
+}
+
+.player__time {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--color-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-memo {
+  margin: 0.25rem 0 0.5rem;
+}
+
+/* The frame pages open in while a memo plays: the whole window, above the
+   page that is playing, under the bar. */
+.player-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--color-bg);
+}
+
+.player-framed,
+.player-framed body {
+  overflow: hidden;
+}
+
+@media print {
+  .player {
+    display: none !important;
+  }
+
+  .has-player body,
+  .in-player-frame body {
+    padding-bottom: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* The year, bound (F72)                                                   */
+
+.book__year-chapter-title a,
+.timeline__year-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.timeline__year-link {
+  color: var(--color-accent);
+}
+
+.timeline__year-link:hover,
+.timeline__year-link:focus-visible,
+.book__year-chapter-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.year__back {
+  margin: 1rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+}
+
+.year-cover__book {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--color-text-dim);
+}
+
+.year-cover__year {
+  font-size: clamp(2.75rem, 12vw, 4rem);
+  letter-spacing: 0.04em;
+}
+
+.year-cover__count {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-text-dim);
+}
+
+.year__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0 0 2rem;
+}
+
+.year__heading {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  text-align: center;
+  margin: 2.5rem 0 1rem;
+  color: var(--color-text);
+}
+
+.year__photo-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+@media (min-width: 560px) {
+  .year__photo-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.year__photo a {
+  display: block;
+  color: var(--color-text-dim);
+  text-decoration: none;
+}
+
+.year__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--color-bg-raised);
+}
+
+.year__photo-date {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+}
+
+.year__nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 3rem 0 2rem;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+}
+
+/* The book's own pages are padded by their article; these sections are
+   not articles, so they carry the same gutter themselves. */
+.year__back,
+.year__photos,
+.year__firsts,
+.year__nav {
+  max-width: 42rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  box-sizing: border-box;
+}
+
+@media print {
+  .year__back,
+  .year__actions,
+  .year__nav {
+    display: none !important;
+  }
+
+  .year__photos {
+    break-before: page;
+    break-inside: avoid;
+  }
+
+  .year__photo-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .year__photo img {
+    max-height: 5.5cm;
+  }
+
+  .year__firsts {
+    break-before: page;
+  }
+
+  .year__photo a,
+  .book__year-chapter-title a {
+    color: #111;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
 /* Instant capture page (F13)                                              */
 /* ---------------------------------------------------------------------- */
 
@@ -2988,6 +3594,33 @@ img.person-family__thumb {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* F66: what a photo's own date did to the date field, or offers to do. */
+.date-from-photo {
+  margin: -0.25rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--color-text-dim);
+}
+
+.date-from-photo[hidden] {
+  display: none;
+}
+
+.date-from-photo__use {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
 }
 
 .editor__unlock-group {

@@ -429,6 +429,28 @@ chapters — while a full story page (and the full editor, for touch-ups)
 still works normally at their direct URL. They're just a story with one
 extra frontmatter key (`kind: instant`); nothing new to back up.
 
+### Dated the day it happened
+
+A photo remembers the day it was taken, and the book reads it. Start an
+instant or a new story from an old photo and its date changes to that day,
+with a line under the date saying so; a photo shared to Veillée from the
+gallery arrives dated the same way. Once you have picked a date yourself, a
+photo only *offers* its own ("This photo was taken on 3 February 2021. Use
+that date") and changes nothing unless you say so. Only the date is read:
+photos are re-encoded when they are saved, as they always have been, so the
+camera details and location in the original never reach the book.
+
+### Catching up from a pile of photos
+
+Back from a holiday with a camera roll nobody has sorted? *Catch up from
+your photos* (under the Instant form, and in the timeline's "nothing new
+lately" nudge) takes up to 60 photos at once. They sort themselves into
+days by the date each photo was taken; you can fix a day's date and add a
+line to it, then *Save as drafts* makes one instant per day — the first
+photo as its cover, the rest under your line. Nothing is published: the
+drafts wait in Drafts for you to read, trim and publish. Photos that do not
+say when they were taken land on today's card, which tells you so.
+
 ### Taking a photo in the app
 
 Anywhere you can add a photo — the Instant form, the story editor's
@@ -728,6 +750,68 @@ you never got to save at all) shows a small banner offering to restore it.
 This never touches the server or other devices — it's purely a per-browser
 safety net for the gap between typing and clicking Save.
 
+### Turning the page
+
+Every story page ends with links to the one before and the one after it.
+On a keyboard, the left and right arrows follow them; on a phone, swipe
+left for the next page and right for the one before, as in any book app.
+A scroll that drifts sideways, a swipe that starts at the very edge of the
+screen (that one is the phone's own Back), and a finger on a photo that has
+been opened big all stay what they were.
+
+### New since your last visit
+
+Come back to the book after a while and the top of the timeline lists what
+was added since you were last here — newest first, by title and the day it
+is about — and each of those pages carries a small **new** mark in the
+timeline itself until you open it. It matters more than it sounds: the
+timeline is in the order things *happened*, so a page written last night
+about a holiday two years ago lands two years down the list.
+
+The book itself keeps no record of who read what. Your own browser
+remembers when you were last here, so it is per device: a tablet knows what
+that tablet has shown. On the very first visit nothing is marked.
+
+### Pages you keep
+
+A ribbon at the bottom of every story page — *Keep this page* — keeps it
+for you: a filled ribbon marks it on the timeline, and *Pages I keep*
+beside the search box shows only those. Like "new since your last visit",
+it is remembered by your own browser and nobody else can see it, so it is
+per device.
+
+### Another voice on the same page
+
+At the bottom of every page: *Add your memory of this*. It starts a new page
+— dated the same day, kept to the same people — for somebody else's memory
+of what happened. The new page says *In answer to …* under its title, and
+the page it answers lists it under *Remembered too*. It is a page of the
+book, not a comment: it has its own author, its own photos, and its own
+place in the timeline, right after the page it answers.
+
+### Listening while you browse
+
+Press *Listen* on a voice memo and it plays in a small bar at the foot of
+the screen. Keep reading, open another page, look at the family tree: the
+memo keeps playing, and the bar stays put with its pause button and a
+link back to the story it came from. Close it with ×.
+
+### Asking the family a question
+
+Some memories are only in someone else's head. *Ask the family a question*
+(at the foot of the timeline, and *Ask someone for theirs* under any page)
+writes a question — "What was I like when I was three?" — and makes a link
+for the person you are asking. They open it on their own phone, with no
+account and no password, see only your question and a place to write, and
+send their answer. It works once.
+
+Their answer comes back as a **draft**, with your question quoted above it,
+and the timeline tells you it has arrived; you read it and publish it. A
+question asked from a page is answered beside that page, dated the same day
+and kept to the same people. Open questions last 90 days and can be
+withdrawn; the links are not kept anywhere they could be recovered from, so
+a lost link is simply asked again.
+
 ### Opening a page at random
 
 "Open a page at random" on the timeline, and "At random" on every story
@@ -811,6 +895,14 @@ the year, and (with `STORYBOOK_BIRTHDATE` set) the child's age at that
 point — so a printed copy reads like a real book's chapters rather than one
 long run of stories. It's purely a rendering grouping; nothing new is
 stored.
+
+### One year, bound
+
+Tap a year on the timeline (or a year's title in the book) to see that year
+on its own: a cover with the child's age across it, up to twelve photos
+spread over its months, the year's firsts, then every page. Print it, save
+it as a PDF, or download it as an EPUB of its own. In December the timeline
+offers the year that is ending, and in January the one just ended.
 
 ### Downloading as an EPUB
 

@@ -19,12 +19,19 @@
          placeholder="{{ _('One line…') }}" maxlength="200">
   <input type="date" id="instant-date" name="date" class="instant__date"
          value="{{ today.isoformat() }}" required>
+  {# F66: what the photo's own date did to the field above, or offers to. #}
+  <p class="date-from-photo" id="date-from-photo" hidden aria-live="polite">
+    <span class="date-from-photo__text"></span>
+    <button type="button" class="date-from-photo__use" hidden>{{ _("Use that date") }}</button>
+  </p>
   {% if authors and not config.ACCOUNTS_ENABLED %}
   {{ macros.author_chip_row(authors) }}
   {% endif %}
   {% if all_groups %}
   {{ macros.audience_picker(all_groups, []) }}
   {% endif %}
+  {# F71: for more than one photo, the other way in. #}
+  <p class="instant__catchup"><a href="{{ url_for('pages.catch_up') }}">{{ _("Many photos? Catch up in one go") }} &rsaquo;</a></p>
   <div class="instant__save-row">
     <button type="submit" id="instant-save" class="btn btn--primary instant__save">
       <img class="btn-icon" src="{{ theme_img('icon-save.png') }}" alt="" width="20" height="20">{{ _("Save") }}
@@ -40,5 +47,6 @@
 <script src="{{ url_for('static', filename='js/audience.js') }}"></script>
 <script src="{{ url_for('static', filename='js/camera-logic.js') }}"></script>
 <script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+<script src="{{ url_for('static', filename='js/photo-date.js') }}"></script>
 <script src="{{ url_for('static', filename='js/instant.js') }}"></script>
 {% endblock %}

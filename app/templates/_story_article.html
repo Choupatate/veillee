@@ -21,6 +21,14 @@ control. #}
     {% endif %}
   </p>
   <h1 class="story__title">{{ story.title }}</h1>
+  {# F69: another voice's memory of a page — linked back to it, but only
+     when the reader may read that page too. #}
+  {% set answered = answered_story(story) %}
+  {% if answered %}
+  <p class="story__answering">
+    {{ _("In answer to") }} <a href="{{ url_for('pages.story', story_id=answered.id) }}">{{ answered.title }}</a>{% if answered.author %} &middot; {{ answered.author }}{% endif %}
+  </p>
+  {% endif %}
   {# Who this one is kept to (F40). Shown on the story itself rather than
      only in the editor: a writer who can't tell a scoped story from a
      public one at a glance is a writer who eventually puts something

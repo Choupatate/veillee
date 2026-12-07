@@ -21,6 +21,7 @@ from urllib.parse import urlparse
 from flask import Blueprint, current_app, jsonify, request, session
 
 from . import backup, groups, people, settings, storage
+from .timeline import is_sealed
 from .auth import admin_required_in_accounts_mode, login_required
 from .views import current_people_dir, viewer_scope
 
@@ -304,6 +305,26 @@ def _readable_story_or_error(story_id):
     return story, None
 
 
+def _validate_answers(data):
+    """Resolve the optional 'answers' field on create (FEATURES.md F69):
+    the id of a story this one is another memory of. It has to be a page
+    of the book the writer can read right now — not a draft, not a letter
+    still sealed, not archived, not one scoped away from them — because an
+    answer shows a link back to it. Absent or empty means an ordinary
+    story."""
+    value = data.get("answers")
+    if value in (None, ""):
+        return None, None
+    if not isinstance(value, str):
+        return None, _error("answers must be a story id.", 400)
+    story, error = _readable_story_or_error(value)
+    if error:
+        return None, _error("The story being answered was not found.", 400)
+    if story.draft or story.archived or is_sealed(story):
+        return None, _error("Only a page of the book can be answered.", 400)
+    return story.id, None
+
+
 def _parse_story_fields(data):
     """The raw title/date/markdown/draft/archived fields shared by
     create/update, plus the one validation rule both apply identically
@@ -361,12 +382,15 @@ def create_story():
     audience, error = _validate_audience(data)
     if error:
         return error
+    answers, error = _validate_answers(data)
+    if error:
+        return error
 
     story_id = storage.create_story(
         current_app.config["STORIES_DIR"], title, story_date, markdown, author=author,
         draft=draft, unlock=unlock, archived=archived, kind=kind,
         people=story_people, tags=tags, sources=sources, milestone=milestone,
-        audience=audience,
+        audience=audience, answers=answers,
     )
     return jsonify({"id": story_id, "title": title})
 

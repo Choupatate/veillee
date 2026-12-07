@@ -1,0 +1,10 @@
+{# What this page tells the reader's own browser: whose reader it is and
+   the server's time now — for F67's visits and F68's kept pages, both of
+   which live in that browser rather than in the book. Rendered as data,
+   like the i18n blob, so nothing here is an inline script. Included by the
+   timeline and the story page only. #}
+<script type="application/json" id="storybook-visit">{{ visit_data() | tojson }}</script>
+<script src="{{ url_for('static', filename='js/visit-logic.js') }}"></script>
+<script src="{{ url_for('static', filename='js/visit.js') }}"></script>
+<script src="{{ url_for('static', filename='js/keep-logic.js') }}"></script>
+<script src="{{ url_for('static', filename='js/keep.js') }}"></script>

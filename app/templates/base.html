@@ -98,6 +98,29 @@
 <main id="content">
 {% block content %}{% endblock %}
 </main>
+{% if session.get('authed') %}
+{# F73: the listening bar. A memo played anywhere keeps playing here while
+   the reader browses; player.js shows it only once there is something in it. #}
+<div class="player" id="player" hidden role="region" aria-label="{{ _('Listening') }}"
+     data-play="{{ _('Play') }}" data-pause="{{ _('Pause') }}"
+     data-play-memo="▶ {{ _('Listen') }}" data-pause-memo="❚❚ {{ _('Pause') }}">
+  <button type="button" class="player__toggle" id="player-toggle" aria-label="{{ _('Play') }}">
+    <span class="player__icon" aria-hidden="true"></span>
+  </button>
+  <div class="player__info">
+    <a class="player__title" id="player-title"></a>
+    <div class="player__progress">
+      <input class="player__seek" id="player-seek" type="range" min="0" max="0" step="1" value="0"
+             aria-label="{{ _('Position in the recording') }}">
+      <span class="player__time" id="player-time">0:00</span>
+    </div>
+  </div>
+  <button type="button" class="player__close" id="player-close" aria-label="{{ _('Stop listening') }}">&times;</button>
+  <audio id="player-audio" preload="none"></audio>
+</div>
+{% endif %}
+<script src="{{ url_for('static', filename='js/player-logic.js') }}"></script>
+<script src="{{ url_for('static', filename='js/player.js') }}"></script>
 <script src="{{ url_for('static', filename='js/theme-logic.js') }}"></script>
 <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 <script src="{{ url_for('static', filename='js/firelight.js') }}"></script>

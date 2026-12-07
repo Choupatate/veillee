@@ -258,7 +258,9 @@ def test_timeline_no_nudge_for_recent_activity(auth_client, stories_dir):
 
     storage.create_story(stories_dir, "Just written", date(2026, 1, 1), "")
     resp = auth_client.get("/")
-    assert b"timeline__nudge" not in resp.data
+    # Only the quiet-spell nudge: F72's turn-of-the-year offer is a
+    # different one, and shows every December whatever was written.
+    assert b"Nothing new in" not in resp.data
 
 
 def test_timeline_shows_nudge_after_a_quiet_spell(auth_client, stories_dir):

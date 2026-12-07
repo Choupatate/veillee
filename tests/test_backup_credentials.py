@@ -13,7 +13,7 @@ from io import BytesIO
 import pytest
 
 from app import (
-    accounts, backup, groups, invites, people, secret_key, storage, write_links,
+    accounts, backup, groups, invites, people, questions, secret_key, storage, write_links,
 )
 from tests.conftest import _login
 
@@ -60,6 +60,7 @@ def test_credential_filenames_match_the_modules_that_write_them():
     assert accounts.PENDING_FILENAME in backup.CREDENTIAL_FILENAMES
     assert invites.INVITES_FILENAME in backup.CREDENTIAL_FILENAMES
     assert write_links.WRITE_LINKS_FILENAME in backup.CREDENTIAL_FILENAMES
+    assert questions.QUESTIONS_FILENAME in backup.CREDENTIAL_FILENAMES
 
 
 # --- export ------------------------------------------------------------------

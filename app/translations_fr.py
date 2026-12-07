@@ -1084,4 +1084,143 @@ TRANSLATIONS_FR = {
     "Imported {n} story. Reloading…": "{n} histoire importée. Rechargement…",
     "Imported {n} stories. Reloading…": "{n} histoires importées. Rechargement…",
     "Add a partner above first.": "Ajoutez d'abord un·e partenaire ci-dessus.",
+    # F66: a photo's own date.
+    "Use that date": "Prendre cette date",
+    "Dated {date}, from the photo.": "Daté du {date}, d'après la photo.",
+    "This photo was taken on {date}.": "Cette photo a été prise le {date}.",
+    # F67: new since your last visit.
+    "A new page since your last visit": "Une nouvelle page depuis votre dernière visite",
+    "{n} new pages since your last visit": "{n} nouvelles pages depuis votre dernière visite",
+    "…and one more, marked “new” below.": "…et une autre, marquée « nouveau » plus bas.",
+    "…and {n} more, marked “new” below.": "…et {n} autres, marquées « nouveau » plus bas.",
+    "new": "nouveau",
+    # F68: pages I keep.
+    "Kept": "Gardée",
+    "Keep this page": "Garder cette page",
+    "Pages I keep": "Mes pages gardées",
+    "Only the pages you keep. They are kept on this device, and nobody else sees them.":
+        "Seulement les pages que vous gardez. Elles sont gardées sur cet appareil, "
+        "et personne d'autre ne les voit.",
+    # F69: answering a page with a page.
+    "In answer to": "En réponse à",
+    "Remembered too": "D'autres s'en souviennent",
+    "Add your memory of this": "Ajouter votre souvenir",
+    "Your memory of": "Votre souvenir de",
+    # F70: asking the family a question.
+    "A question for you": "Une question pour vous",
+    "A question for you, for {book}:": "Une question pour vous, pour {book} :",
+    "{name} asks you, for {book}:": "{name} vous demande, pour {book} :",
+    "A title (optional)": "Un titre (optionnel)",
+    "About “{title}”, {date}.": "À propos de « {title} », {date}.",
+    "About “{title}”, {date}. Their answer will sit beside that page.":
+        "À propos de « {title} », {date}. Sa réponse se placera à côté de cette page.",
+    "Answered": "Répondue",
+    "Answered — read it": "Répondue — à lire",
+    "Ask someone for theirs": "Demander le sien à quelqu'un",
+    "Ask the family": "Demander à la famille",
+    "Ask the family a question": "Poser une question à la famille",
+    "Expired": "Expirée",
+    "Make the link": "Créer le lien",
+    "Questions asked": "Questions posées",
+    "Send my answer": "Envoyer ma réponse",
+    "Send this link to {name} — it is shown only once:":
+        "Envoyez ce lien à {name} — il n'est affiché qu'une fois :",
+    "Signed (optional)": "Signé (optionnel)",
+    "Some memories are only in someone else's head. Ask them a question, and send them the "
+    "link: they answer on a page of its own, with no account and no password, and their "
+    "answer comes back here as a draft for you to read and publish.":
+        "Certains souvenirs ne sont que dans la tête de quelqu'un d'autre. Posez-lui une "
+        "question et envoyez-lui le lien : il ou elle répond sur une page à part, sans compte "
+        "ni mot de passe, et sa réponse revient ici en brouillon, pour que vous la lisiez et "
+        "la publiiez.",
+    "The link works once, for {n} day.": "Le lien fonctionne une fois, pendant {n} jour.",
+    "The link works once, for {n} days.": "Le lien fonctionne une fois, pendant {n} jours.",
+    "This link works once. Your answer is read before it is added to the book.":
+        "Ce lien ne fonctionne qu'une fois. Votre réponse est lue avant d'être ajoutée au livre.",
+    "This question isn't open anymore — it may have been answered already, withdrawn, or left "
+    "too long. Ask whoever sent it to you for a new one.":
+        "Cette question n'est plus ouverte — elle a peut-être déjà reçu une réponse, été "
+        "retirée, ou attendu trop longtemps. Demandez-en une nouvelle à la personne qui vous "
+        "l'a envoyée.",
+    "To {name}": "À {name}",
+    "Waiting": "En attente",
+    "What do you remember about that day?": "Que vous rappelez-vous de ce jour-là ?",
+    "What was I like when I was three?": "Comment étais-je à trois ans ?",
+    "When was it? (optional)": "C'était quand ? (optionnel)",
+    "Who are you asking?": "À qui la posez-vous ?",
+    "Withdrawn": "Retirée",
+    "Write it the way you would tell it. Take your time — nothing is sent until you press the "
+    "button.":
+        "Écrivez-le comme vous le raconteriez. Prenez votre temps — rien n'est envoyé avant "
+        "que vous appuyiez sur le bouton.",
+    "Your answer": "Votre réponse",
+    "Your answer has been sent. It becomes a page of the book once it has been read.":
+        "Votre réponse a été envoyée. Elle deviendra une page du livre une fois lue.",
+    "Your answer is with {name} now. It becomes a page of the book once they have read it.":
+        "Votre réponse est maintenant entre les mains de {name}. Elle deviendra une page du "
+        "livre une fois lue.",
+    "Your question": "Votre question",
+    "e.g. Grandma": "ex. Mamie",
+    "read it, and publish it.": "lisez-la, et publiez-la.",
+    "{name} answered “{question}” —": "{name} a répondu à « {question} » —",
+    # F70: what went wrong, said to whoever caused it.
+    "Write the question you want to ask.": "Écrivez la question que vous voulez poser.",
+    "Say who you are asking.": "Dites à qui vous la posez.",
+    "That page can't be asked about.": "On ne peut pas poser de question sur cette page.",
+    "Write your answer before sending it.": "Écrivez votre réponse avant de l'envoyer.",
+    "This question has already been answered, or was withdrawn.":
+        "Cette question a déjà reçu une réponse, ou a été retirée.",
+    # F71: catching up from a pile of photos.
+    "Catch up from your photos": "Rattraper avec vos photos",
+    "Reading the photos…": "Lecture des photos…",
+    "Only the first {n} photos are here — pick the rest next time.":
+        "Seules les {n} premières photos sont là — choisissez les autres la prochaine fois.",
+    "Some of these photos do not say when they were taken. Change the date if it was not today.":
+        "Certaines de ces photos ne disent pas quand elles ont été prises. Changez la date si "
+        "ce n'était pas aujourd'hui.",
+    "One line about this day (optional)": "Une ligne sur ce jour (optionnel)",
+    "Day": "Jour",
+    "Saving day {i} of {n}…": "Enregistrement du jour {i} sur {n}…",
+    "Done: one draft is waiting in Drafts.": "C'est fait : un brouillon attend dans les Brouillons.",
+    "Done: {n} drafts are waiting in Drafts.": "C'est fait : {n} brouillons attendent dans les Brouillons.",
+    "Could not save {date}. The days before it are saved — try again for the rest.":
+        "Impossible d'enregistrer le {date}. Les jours d'avant sont enregistrés — réessayez pour "
+        "le reste.",
+    "One photo could not be read and was left out.":
+        "Une photo n'a pas pu être lue et a été laissée de côté.",
+    "{n} photos could not be read and were left out.":
+        "{n} photos n'ont pas pu être lues et ont été laissées de côté.",
+    "Pick the photos from a holiday, a month, a season. They are sorted by the day each was "
+    "taken, and every day becomes a draft — add a line now or later, and publish them from "
+    "Drafts when you are ready.":
+        "Choisissez les photos d'un voyage, d'un mois, d'une saison. Elles sont rangées par jour "
+        "de prise de vue, et chaque jour devient un brouillon — ajoutez une ligne maintenant ou "
+        "plus tard, et publiez-les depuis les Brouillons quand vous êtes prêt·e.",
+    "Choose photos": "Choisir des photos",
+    "Save as drafts": "Enregistrer en brouillons",
+    "Open the drafts": "Ouvrir les brouillons",
+    "Many photos? Catch up in one go": "Beaucoup de photos ? Tout rattraper d'un coup",
+    "Or": "Ou",
+    "catch up from your photos.": "rattrapez avec vos photos.",
+    # F72: the year, bound
+    "{year}, bound": "{year}, relié",
+    "{year} is nearly a whole chapter —": "{year} est presque un chapitre entier —",
+    "{year} is a whole chapter now —": "{year} est un chapitre entier désormais —",
+    "read it bound, or print it.": "lisez-le relié, ou imprimez-le.",
+    "From {start} to {end}": "De {start} à {end}",
+    "{n} page written": "{n} page écrite",
+    "{n} pages written": "{n} pages écrites",
+    "{n} photo kept": "{n} photo gardée",
+    "{n} photos kept": "{n} photos gardées",
+    "This year": "Cette année",
+    "The year in photos": "L'année en photos",
+    "This year's firsts": "Les premières fois de l'année",
+    "The pages": "Les pages",
+    "Other years": "Les autres années",
+    "The whole book": "Le livre entier",
+    # F73: the listening bar
+    "Listening": "Écoute",
+    "Play": "Lecture",
+    "Position in the recording": "Position dans l'enregistrement",
+    "Stop listening": "Arrêter l'écoute",
 }

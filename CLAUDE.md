@@ -102,7 +102,8 @@ Data layer — pure functions, no Flask, each taking its directory explicitly
   no filesystem: `readable_stories` (the canonical pages of the book — not
   an access-control gate, see `groups.py` for that), `on_this_day` (F5),
   `stories_with_milestones` (F28), `growth_photos` (F29),
-  `months_since_last_story` (F30), `months_at_risk` (F58), `is_sealed`. They were the "also home
+  `months_since_last_story` (F30), `months_at_risk` (F58), `is_sealed`,
+  `year_of`/`year_photos` (F72). They were the "also home
   to several small pure date-math helpers" hedge in `storage.py`'s entry
   here, which is usually a file boundary asking to be drawn.
 - `app/backup.py` — **both halves of the backup round trip**:
@@ -209,6 +210,11 @@ Data layer — pure functions, no Flask, each taking its directory explicitly
   book nobody logs into, and keying this off `password` gave that book an
   ephemeral key — logging its family out on every restart, silently, which
   is the exact failure F59 exists to prevent.
+- `app/questions.py` — asking someone outside the book for a memory (F70):
+  `questions.json` in the stories folder, written through `jsonstore`,
+  holding each question and the SHA-256 of its one-use link token. An
+  answer becomes a **draft** page (`answers` set when the question was
+  about a page, F69), and the file is one of `backup.CREDENTIAL_FILENAMES`.
 - `app/throttle.py` — the per-IP login lockout (10 failures / 15 minutes),
   in memory and deliberately not persisted.
 - `app/jsonstore.py` — `write_json(path, data)`: the one way a sidecar JSON
@@ -264,7 +270,7 @@ Data layer — pure functions, no Flask, each taking its directory explicitly
 
 Web layer — Flask, split by resource. Every page route file registers
 onto the one `pages` blueprint, so `url_for("pages.xxx")` never cares
-which file a route's code sits in. `create_app` imports the six for that
+which file a route's code sits in. `create_app` imports them all for that
 side effect; **no route file imports another**.
 
 - `app/__init__.py` — `create_app()` factory; all config comes from
@@ -284,11 +290,14 @@ side effect; **no route file imports another**.
   every page and API route except `/manifest.webmanifest` (must stay
   public for home-screen install) and `/login` itself.
 - `app/routes_pages.py` (+ `routes_accounts.py`, `routes_people.py`,
-  `routes_groups.py`, `routes_settings.py`, `routes_themes.py`) — HTML
-  page routes: timeline/story/book/firsts/growth/almanac pages, account
-  management, the family tree and person pages, audience groups, the
-  first-run wizard and Settings (F51), and the theme-making pages (F50) —
-  the last two behind `admin_required_in_accounts_mode`. `routes_pages.py`
+  `routes_groups.py`, `routes_settings.py`, `routes_themes.py`,
+  `routes_questions.py`) — HTML page routes: timeline/story/book/firsts/
+  growth/almanac pages, account management, the family tree and person
+  pages, audience groups, the first-run wizard and Settings (F51), the
+  theme-making pages (F50) — those two behind
+  `admin_required_in_accounts_mode` — and asking the family a question
+  (F70), whose `/q/<token>` is public: the token is the credential, as a
+  write link's is, and the answer lands as a draft. `routes_pages.py`
   also owns `/licences` (F53) and the two lists behind it: `VENDORED_LICENCES`
   names each browser-served bundle and the path to its licence file, which
   the page **reads at request time** so the notice on screen cannot drift
@@ -351,6 +360,12 @@ Frontend:
   the date, the audience, the tags or a toggle was silently deleted on the
   next load. It compares the whole payload now; keep it that way, and add
   new payload fields nowhere special — they are picked up automatically.
+- `app/static/js/player-logic.js` + `player.js` — the listening bar
+  (F73). While a memo plays, links open in a same-origin frame above the
+  page that is playing, so the sound survives browsing. That is why the
+  CSP says `frame-ancestors 'self'` and not `'none'` — keep it `'self'`,
+  never wider. A page script never needs to know about the frame; don't
+  "fix" a framed-page quirk by teaching one to.
 - `app/static/js/theme-logic.js` — the scheme cycle and the press rules
   behind F49's theme menu (a tap cycles, a hold opens it, and the click a
   long press leaves behind must not also cycle). Pure, so those three

@@ -39,9 +39,55 @@
     }
   }
 
+  // F66: an instant made from an old photo is dated the day it was taken.
+  // Until somebody picks a date themselves the field follows the photo —
+  // and goes back to today if a later photo has no date to give. Once they
+  // have, a photo can only offer its date.
+  var defaultDate = dateInput.value;
+  var dateChosen = false;
+  var dateFollowsPhoto = false;
+  dateInput.addEventListener("input", function () {
+    dateChosen = true;
+    dateFollowsPhoto = false;
+    dateNote.clear();
+  });
+  var dateNote = window.PhotoDate
+    ? window.PhotoDate.dateNote(
+        document.getElementById("date-from-photo"), dateInput, window.storybookT,
+        function () {
+          dateFollowsPhoto = !dateChosen;
+        }
+      )
+    : { adopt: function () {}, offer: function () {}, clear: function () {} };
+
+  // Two photos picked in quick succession: only the last one's answer counts.
+  var datePhotoToken = 0;
+
+  function datePhoto(file) {
+    if (!window.PhotoDate) return;
+    var token = ++datePhotoToken;
+    window.PhotoDate.readTakenDate(file).then(function (taken) {
+      if (token !== datePhotoToken) return;
+      if (!taken) {
+        if (dateFollowsPhoto) {
+          dateInput.value = defaultDate;
+          dateFollowsPhoto = false;
+        }
+        dateNote.clear();
+      } else if (taken === dateInput.value) {
+        if (!dateFollowsPhoto) dateNote.clear();
+      } else if (!dateChosen) {
+        dateNote.adopt(taken);
+      } else {
+        dateNote.offer(taken);
+      }
+    });
+  }
+
   photoInput.addEventListener("change", function () {
     capturedFile = null;
     showPhoto(photoInput.files[0]);
+    if (photoInput.files[0]) datePhoto(photoInput.files[0]);
   });
 
   if (cameraButton && window.StorybookCamera && window.StorybookCamera.isSupported()) {
@@ -52,6 +98,8 @@
         capturedFile = file;
         photoInput.value = "";
         showPhoto(file);
+        // Taken just now, so today — whatever an earlier pick had set.
+        datePhoto(file);
       });
     });
   }

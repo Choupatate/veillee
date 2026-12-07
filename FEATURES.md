@@ -159,6 +159,39 @@ complete rather than merely intended to be.
 - **F64** — An evening: the book read aloud together, one story to a
   screen — this day in earlier years, a letter just opened, a few more at
   random — and the same evening on every screen that opens it that day
+- **F65** — Swiping between pages: on a phone, a sideways flick on a
+  story page follows its previous or next link, with the edge of the
+  screen left to the phone's own Back
+- **F66** — Dated the day it happened: a photo's own EXIF date dates the
+  instant or the new story it starts, before its folder is named, and only
+  offers itself once somebody has picked a date on purpose
+- **F67** — New since your last visit: the timeline lists and marks what
+  arrived while a reader was away, remembered by their own browser rather
+  than by the book, with a `published` moment on each story to measure it
+  by
+- **F68** — Pages I keep: a ribbon on any story page keeps it for its
+  reader alone, and the timeline can show only those — remembered by the
+  reader's browser, like F67, and never by the book
+- **F69** — Answering a page with a page: "Add your memory of this" under
+  any page starts another voice's memory of the same day, linked both ways
+  — a second page in the book rather than a comment under the first, held
+  to the first page's audience
+- **F70** — Asking the family a question: a one-use link carries a
+  question to someone outside the book — no account, no password, accounts
+  on or off — and their answer comes back as a draft page for the asker to
+  read and publish, beside the page it was about if it was about one
+- **F71** — Catching up from a pile of photos: pick a holiday's worth of
+  photos at once, they sort themselves into days by the date each was
+  taken, and every day becomes a draft instant with its first photo as the
+  cover
+- **F72** — The year, bound: `/year/<year>` gathers one calendar year into
+  a cover, a contact sheet of its photos, its firsts and its pages, to read
+  through, print or download as an EPUB; offered on the timeline at the
+  turn of the year
+- **F73** — The listening bar: a memo played on a story page moves to a bar
+  at the foot of every page and keeps playing while the reader browses,
+  because while it plays, pages open in a frame of the book's own above
+  the page that is sounding
 
 # Feature spec — F1: Authors ("two voices, one book")
 
@@ -9094,3 +9127,711 @@ and a Back stayed in the same document and in full screen; with scripting
 off, the plain links were there; and not one console error or CSP report
 on any of it. Light, dark and manuscript were each looked at, and
 manuscript is where the overhanging photo above was found.
+
+## F65. Swiping between pages
+
+A story page has always had its previous and next links in the footer, and
+the arrow keys have followed them since F2. On a phone — where most of the
+reading happens, per CLAUDE.md — the only way on was to scroll to the
+bottom of a long story and find a link. Every book and photo app a reader
+has ever held turns its page with a sideways flick, so now this one does.
+
+### Design
+
+- **Left goes on, right goes back.** The finger moves left, the next page
+  arrives from the right, as in a paper book and every reading app.
+- **It only follows the links already on the page.** A swipe on the first
+  page with no "previous" does nothing. Which page comes next is still the
+  server's answer, and with scripting off the links are still there.
+- **The decision is pure and tested** (`app/static/js/swipe-logic.js`,
+  UMD, `SwipeLogic.swipeAction`), and `story.js` only measures the gesture.
+  A swipe is:
+  - a **finger** — not a mouse drag, which is a selection, nor a pen;
+  - **far enough**: a quarter of the screen's width, never less than 60px,
+    so a thumb settling on the glass turns nothing;
+  - **sideways**: at least twice as wide as it is tall. Reading a story is
+    scrolling it, and a scroll that wanders must stay a scroll;
+  - **quick**: under 800ms. A finger resting on a photo and then sliding
+    off is somebody looking;
+  - **not from the edge**: the outer 24px on each side belong to iOS's and
+    Android's own Back gesture, and turning the page as well would move
+    the reader twice.
+- **Left alone:** a gesture that starts on a link, button, player, field or
+  `summary` (the transcript toggle); one inside anything that scrolls
+  sideways (a wide table), which pans it; one that ends with text
+  selected; one with a second finger (a pinch); anything while the page is
+  pinch-zoomed, where a sideways drag pans the zoomed page; and anything
+  while the F7 lightbox is open.
+- **Touch events, not pointer events.** The browser cancels a pointer as
+  soon as it decides the gesture is a scroll, which is precisely the
+  slightly-diagonal swipe that needs measuring. The listeners are passive:
+  nothing here ever stops a scroll.
+- **No drag animation.** The page does not follow the finger. F55's view
+  transition already makes the navigation a page turn, and a half-dragged
+  page that springs back is a second, competing piece of motion.
+
+### Scope cuts
+
+Only the story page. An evening (F64) already turns on a tap in the outer
+thirds, which suits a phone held out to a sofa, and the book view (F10) is
+one long scroll with nothing to turn to.
+
+### Tests
+
+`tests/js/swipe_logic_test.mjs`, 9 checks through the usual wrapper in
+`test_tree_logic_js.py`: both directions, fingers only, the distance at its
+quarter-width threshold and its 60px floor, the two-to-one ratio at its
+boundary, the 800ms limit, both edge gutters, each of the four flags that
+hand the gesture back, and garbage in. `test_reading_order.py` checks the
+logic is loaded before `story.js`.
+
+Verified in headless Chromium as an iPhone 13, with real touch events
+over the DevTools protocol: a leftward flick went to the next story, a
+rightward one came back, a vertical scroll and a swipe from the left edge
+both stayed put, and no console errors.
+
+## F66. Dated the day it happened
+
+Catching up is how a family book actually gets written: on Sunday evening,
+from the week's photos — or, months later, from last summer's. Every story
+and instant started on today's date, so each of those pages had to be
+re-dated by hand, and a forgotten one sat in the timeline on the wrong day
+for good. A phone writes the day a photo was taken into the photo itself.
+Now the book reads it.
+
+### What it does
+
+- **The instant form**: pick a photo, and while the date field still holds
+  today's default it changes to the day the photo was taken, with a line
+  under it saying so: *"Dated 18 June 2023, from the photo."* Picking a
+  different photo with no date in it (or taking one with the in-app
+  camera) puts today back.
+- **A new story**: the first photo added takes the date the same way, as
+  long as nobody has touched the date field.
+- **Any other time** — a date somebody chose, a story that already exists,
+  a second photo from another day — the photo only offers: *"This photo was
+  taken on 3 February 2021. Use that date"*, and nothing changes unless that
+  is pressed. A date a person set is never overwritten by a file.
+- **The share sheet** (F57): a photo shared from the gallery is dated the
+  day it was taken; several photos take the earliest of their days, so a
+  shared weekend lands on its Saturday. No date in any of them, today.
+
+### Design
+
+- **Read in the browser, before the upload.** A story's folder is named
+  after its date when it is created (`2023-06-18-lake-day/`) and is never
+  renamed — and in the editor the folder is created by the first upload.
+  Learning the date from the server's answer would have been one request
+  too late: the page would say 2023 and the folder 2026. So
+  `app/static/js/photo-date.js` (UMD) reads it first, and `uploadImage`
+  waits for it before `ensureStoryId`.
+- **One scanner for JPEG and HEIC, no dependency.** Both keep EXIF as a
+  TIFF block — a JPEG in its APP1 segment after `Exif\0\0`, a HEIC as an
+  item, usually with the same prefix and sometimes without. The reader
+  looks for a TIFF header after that prefix, then for a bare one, parses
+  only the IFD0 → Exif IFD → `DateTimeOriginal`/`DateTimeDigitized` path,
+  and believes a candidate only if it yields a real date. It reads the
+  first and, failing that, the last 256 KB of the file, since some phones
+  put HEIC metadata at the end. Every read is bounds-checked; a corrupt
+  file is an undated file, never an exception.
+- **The share sheet reads it on the server** (`storage.photo_taken_on`,
+  Pillow, which already opens HEIC through pillow-heif), because no browser
+  stands between the phone and `/share`. It rewinds the upload so
+  `save_image` can still read it. `storage.parse_exif_date` and the JS
+  `parseExifDate` hold the same rules.
+- **What is not believed:** `DateTime` (0x0132), which is when the file was
+  last *written* and which an editing or messaging app sets to the day it
+  re-saved it; anything before 1900; 1970 and 1980, the defaults of a
+  camera whose clock was never set; and anything after tomorrow (a day's
+  grace for a camera one time zone ahead). A scan of a 1925 photograph
+  with a real 1925 date is believed.
+- **The EXIF itself is still never kept.** `save_image_to` re-encodes every
+  upload as it always has, which drops the metadata — the camera's serial
+  number and the GPS position included. The date is read, used and
+  forgotten; a test pins that the saved copy carries no Exif IFD.
+- **Dates are shown day first in both languages** ("18 June 2023",
+  "18 juin 2023"), as the server writes them, rather than the American
+  order plain `en` gives `toLocaleDateString`.
+
+### Scope cuts
+
+- **No time of day.** The book dates stories by the day.
+- **Never a silent change to an existing story.** Re-dating a story that is
+  already on the timeline moves it, and that should be a decision.
+- **The person editor's portrait** has no date to set and reads nothing.
+
+### Tests
+
+`tests/js/photo_date_test.mjs` (10 checks): both byte orders, the
+Original-then-Digitized preference, a bare TIFF block as some HEIC files
+carry it, no EXIF and no date tag, dead clocks, the future limit at its
+boundary, impossible days, and a corrupt IFD count and a truncated file
+reading nothing rather than throwing. `tests/test_photo_date.py` (30):
+`photo_taken_on` on real JPEG and HEIC files written by Pillow, the
+fallback, the rewind (the photo still saves after being read), no EXIF in
+the saved copy, unreadable uploads, `parse_exif_date`'s rules; the share
+sheet dating a draft — and its folder — by the photo, taking the earliest
+of several, and falling back to today; both writing pages carrying the
+reader and the note, in French too; and `photo-date.js` run under Node on
+the same real JPEG, HEIC and PNG files, which must agree with Pillow.
+
+Verified in headless Chromium at 390px on the instant form (an old photo
+re-dated the field and said so; one with no date put today back; after
+picking a date by hand an older photo only offered, and the offer worked)
+and at desktop width in the story editor in French (the first photo dated
+a new story and its folder `2023-06-18-…`; a second photo from 2021 only
+offered "Prendre cette date"). No console errors.
+
+## F67. New since your last visit
+
+A grandparent opening the book had no way to know what was new. The
+timeline is in the order things *happened*, so last night's page about a
+2022 holiday — and since F66, most catch-up pages are dated that way —
+landed two years down the list, between pages they had read long ago. The
+only way to find it was to remember the whole book.
+
+Now, coming back to the book, a reader finds a short card at the top of the
+timeline — *"3 new pages since your last visit"* — listing them by title and
+date (newest arrival first, five by name and *"…and 4 more, marked “new”
+below"* after that), and a small **new** pill on each of those entries in
+the timeline itself. A page stops being new once it has been opened. On a
+first visit nothing is marked: the whole book would be "new", which says
+nothing.
+
+### Design
+
+- **Remembered by the reader's browser, not by the book.** F64 settled
+  that the book keeps no log of its readers, and this would have been one:
+  who read what, and when. So the server stores nothing at all — a test
+  reads the timeline and a story and checks that not one file in the
+  stories folder changed — and the reader's own browser keeps
+  `{baseline, lastSeen, read}` in `localStorage` (through `SafeStorage`,
+  so private browsing just forgets). The honest consequence: it is per
+  device, not per person. A grandparent's tablet knows what that tablet
+  has shown.
+- **One key per reader.** With accounts on, the key carries the person's
+  slug (`storybook-visit:<slug>`), so two people sharing a tablet each keep
+  their own. With a shared password everybody is the same reader, so
+  there is one.
+- **A visit ends after an hour away.** Every timeline or story page moves
+  `lastSeen` on; a page opened an hour or more after the last one starts a
+  new visit, whose baseline is where the previous one ended, and forgets
+  what was opened in it. Reading a page, making tea and coming back is
+  still the same visit; this evening is not.
+- **Only the server's clock.** The page says what time it is
+  (`#storybook-visit`, a JSON blob like the i18n one, so no inline script)
+  and when each story arrived, both in whole server seconds. Comparing
+  against the phone's own clock would mark everything new, or nothing, for
+  a reader in another time zone from the book.
+- **"Arrived" is `published`, a new frontmatter field.** `created` is when
+  a draft was *started* — a draft written over a week and published
+  tonight would have arrived a week ago and been missed — and `updated`
+  moves with every typo fixed. So `save_story` stamps `published` the
+  moment a story stops being a draft and carries it through every later
+  edit; a draft has none. Stories from before this have none either, and
+  `timeline.arrived` treats them as published when they were created —
+  the first save after the upgrade writes that down.
+- **A sealed letter arrives the morning it opens** (`timeline.arrived`),
+  not when it was written: a letter for 2040 has nothing to show anyone
+  until 2040, and then it is the newest thing in the book. Until then its
+  entry carries no arrival time, title or date at all — nothing about a
+  sealed letter leaks into the page's attributes.
+- **Audience is already handled.** The timeline only ever renders what the
+  reader may see (F40), and the card is built from those entries, so a
+  page kept to a group is new only to its members.
+- **The decisions are pure and tested** (`visit-logic.js`, UMD); `visit.js`
+  reads the page and storage, and the timeline renders the card's words as
+  `data-` attributes so they are translated server-side like everything
+  else.
+
+### Scope cuts
+
+- **No count in the navigation, no badge, no notification.** A number in
+  the nav is an unread counter, and an unread counter is an engagement
+  mechanic. The card is there when somebody comes to read.
+- **No "mark all as read".** The card goes away by itself on the next
+  visit.
+- **Restoring a draft version** (F6/version history) of a published story
+  makes it a draft again, and publishing it once more makes it new again.
+  That is what happened to it, so it is left that way.
+
+### Tests
+
+`tests/js/visit_logic_test.mjs` (13 checks): a first visit marks nothing,
+unreadable state is a first visit, what arrived since the last visit is
+new and newest first, the same visit keeps its baseline, the hour limit at
+its boundary, a new visit forgets what was read, an opened page stops
+being new, a clock that went backwards, nothing from the future, entries
+with no time, the bounded read list, the summary's split, and the keys.
+`tests/test_new_since_last_visit.py` (17): `published` on create, on a
+draft, on publishing a draft, unchanged by an edit, the pre-F67 fallback
+and its being written down, a hand-mangled value; `arrived` for published,
+draft, sealed and already-open letters; the timeline's attributes, the
+server's `now`, a sealed letter giving nothing away, the story page's
+visit data, an empty book, the reader key with accounts on, and the
+stories folder left untouched by reading.
+
+Verified in headless Chromium at 390px, in French: a first visit showed
+nothing; with the last visit moved two days back, the card listed the
+pages added since, newest first, with the rest counted and every one of
+them pilled in the timeline; opening one from the card and coming back
+took it off both. No console errors.
+
+## F68. Pages I keep
+
+Every family book has a few pages somebody goes back to: the first steps,
+the night of the storm, the letter. Finding one again meant scrolling, or
+remembering a word from its title for the search box. A paper book gets a
+dog-eared corner. Now this one does.
+
+### What it does
+
+- **On a story page**, beside "‹ Timeline": a ribbon button, *Keep this
+  page*. Pressed, it fills in and reads *Kept*; pressed again, it lets the
+  page go.
+- **On the timeline**, every kept page wears a small filled ribbon before
+  its date, and once there is at least one, a toggle appears beside the
+  search box: *Pages I keep 3*. Switched on, the timeline shows only those
+  pages (year headings with nothing left under them fold away), with a
+  line under the toolbar saying what it is showing and where it lives:
+  *"Only the pages you keep. They are kept on this device, and nobody else
+  sees them."* It combines with the search box — kept pages matching
+  "snow" — and switching it off brings everything back.
+
+### Design
+
+- **Private, so the book never knows.** A bookmark is the opposite of a
+  reaction: nobody else sees it, nobody is told. Stored in the book it
+  would be both a record of a reader's behaviour (F64 settled that the
+  book keeps none) and readable by whoever keeps the files. So it lives in
+  the reader's browser (`localStorage` through `SafeStorage`), under one
+  key per reader — the account's person slug with accounts on, one shared
+  key with a single password — using the same `#storybook-visit` blob F67
+  added. A test checks that no route so much as mentions keeping or
+  bookmarks. The cost is the same as F67's and said on screen: it is per
+  device.
+- **The list rules are pure and tested** (`keep-logic.js`, UMD): newest
+  kept first, no duplicates, nothing that is not shaped like a story id
+  (the list comes from storage anyone can edit), at most 500. A kept page
+  that is later archived, sealed again or kept to a group the reader is no
+  longer in stays in the list — it may come back — but is not counted,
+  because the filter could not show it.
+- **One filter function.** The search box and the kept toggle used to be
+  one filter and are now two over the same entries, so `timeline.js`
+  applies both together (`applyFilters`) and `keep.js` switches its half
+  through `window.StorybookTimeline.setKeptOnly`. Two filters each setting
+  `hidden` would have un-hidden each other's entries.
+- **F45's toggle.** Both buttons are `.btn.editor__toggle-chip` with
+  `aria-pressed`, so the "on looks on, hover never imitates it" rules
+  apply as they do to every other toggle; the ribbon is an inline SVG that
+  is outlined when off and filled when on. Both are `hidden` in the markup
+  and shown by `keep.js`, so with scripting off there is no button that
+  does nothing.
+
+### Scope cuts
+
+- **No list page of its own.** The timeline already is the list, with
+  dates, ages, authors and covers; a second page would be a second
+  timeline.
+- **Not in the book view, the EPUB or the evening.** Those are the whole
+  book, read through.
+- **No sync between devices.** That would mean the book storing it.
+
+### Tests
+
+`tests/js/keep_logic_test.mjs` (6 checks): keeping and letting go, the
+cleaning of a stored list, ids that are never kept, the bound, counting
+only the pages on screen, and the keys. `tests/test_kept_pages.py` (6): the
+story page's hidden toggle and its scripts, none on a draft or a sealed
+letter, the timeline's filter, ribbon template and its honest note, the
+French, and no route about keeping at all.
+
+Verified in headless Chromium at 390px in French: no filter on a fresh
+browser; keeping a page from its story page, and a second one, survived a
+reload; the timeline's toggle read "Mes pages gardées 2", showed exactly
+those two, narrowed to one with "snow" in the search box, and brought all
+six back when switched off. No console errors.
+
+## F69. Answering a page with a page
+
+A family remembers the same afternoon differently, and the other memories
+are the ones that make a page come alive: the parent who wrote *First bike
+ride* was running behind the bike; the grandmother was on the bench. The
+book had no place for her side of it. A comment box would have been one —
+and comments are on the list of things this book has decided against,
+because they turn a page into a thread and a reader into a respondent.
+
+So an answer is not a comment. It is **a page of its own**, written in the
+same editor, by its own author, dated the day it is about, and linked to
+the page it answers both ways.
+
+### What it does
+
+- **Under every page of the book** (not a draft, not archived), a card:
+  *Add your memory of this ›*. It opens the editor with a line at the top —
+  *"Your memory of First bike ride · Papa"* — the date set to that page's
+  date, and the audience chips set to that page's audience.
+- **On the answering page**, under its title: *"In answer to First bike
+  ride · Papa"*, linking back. Through `_story_article.html`, so the book
+  view, an evening and the story page all say it.
+- **On the page answered**, the same card lists them first: *Remembered
+  too* — each answer's title and author.
+- In the timeline, the reading order, the book and the EPUB an answer is
+  simply the next page: same date, written later, so it sits right after
+  the page it answers.
+
+### Design
+
+- **One frontmatter key**, `answers: <story id>`, set at creation and
+  carried through every save like `kind` (an update that sends a different
+  one changes nothing). A hand-edited value that is not a valid id, or
+  that names the story itself, is ignored. A backup restored without the
+  page it answers just shows no link: the answer is still a whole page.
+- **Only a page of the book can be answered.** `POST /api/stories` checks
+  the target through `_readable_story_or_error` — so a story scoped away
+  from the writer is "not found" — and refuses a draft, a sealed letter or
+  an archived story with a 400. `/new?answers=` with anything else starts
+  an ordinary story and says nothing about what was asked for.
+- **An answer never carries a scoped page further than the page went.**
+  Three things together: the editor starts an answer kept to the same
+  group; the "In answer to" line is shown only to readers who may read the
+  page it names (`views.answered_story` looks it up among the viewer's own
+  readable stories); and the "Remembered too" list is built the same way.
+  If an insider deliberately makes their answer public, an outsider sees
+  that answer — it is theirs to share — and not a word about, or a link
+  to, the page it answers. A test walks exactly that.
+- **One lookup per request.** `views._readable_by_id` memoizes the viewer's
+  readable stories on `g`, so the book view, which renders every page
+  through the same partial, does not reload the story list once per
+  answer.
+- **Dated like the page it answers, on purpose.** F66 lets a photo's date
+  replace an untouched date field; in an answer the date was chosen for
+  the writer, so a photo only offers its own.
+
+### Scope cuts
+
+- **No answers to answers shown as a thread.** An answer can itself be
+  answered, and links one step each way; nothing indents, nests or counts.
+- **Not for write links (F19) yet.** A delegated writer writes one page
+  they were invited to write; F70 is the way to ask someone for a memory.
+- **No "answered" marker on the timeline.** Answers already sit right
+  after the page they answer.
+
+### Tests
+
+`tests/test_answers.py` (31): the key on disk and carried through a save,
+an ordinary story with none, hand-edited junk and a self-reference
+ignored; the API creating one, an update unable to change it, missing,
+draft, sealed, archived and junk targets refused with nothing written, a
+non-string refused; the two-way links, a draft answer not listed, the
+invitation on every page but a draft's, the editor starting on the page's
+date with its banner, bad parameters starting a plain story, the book
+view, French; and F40 — an outsider can neither answer a scoped page nor
+learn its title by starting to, an insider's answer starts kept to the
+same group, and a public answer to a scoped page names nothing to an
+outsider. `scoped_app`, `outsider` and `insider` moved from
+`test_groups.py` to `conftest.py` so both files use one book.
+
+Verified in headless Chromium at 390px: from *First bike ride*, the card
+opened the editor dated 18 June 2023 under "Your memory of First bike ride
+· Papa"; saving landed on the new page with "In answer to First bike ride ·
+Papa", and the original then listed it under "Remembered too". No console
+errors.
+
+## F70. Asking the family a question
+
+Most of a child's early years are remembered by people who will never log
+in to anything: a grandmother, a great-uncle, the neighbour who minded them
+on Wednesdays. Their memories are the ones a family book loses first, and
+the book had no way to ask for them. F19's write links come close, but they
+need accounts switched on, write a story *for* an account holder, and ask
+nothing — a blank page is a hard thing to hand a grandparent.
+
+A question is easier to answer than a blank page. So: **ask one**.
+
+### What it does
+
+- **`/questions`** (timeline footer: *Ask the family a question*; and on
+  every page of the book, beside F69's invitation: *Ask someone for
+  theirs*). Write the question — *"What was I like when I was three?"* —
+  and who it is for, and sign it if accounts are off (with accounts on it
+  is signed with the account's name). *Make the link* shows the link once,
+  with F56's share button to hand it straight to a messaging app.
+- **The link** (`/q/<token>`) opens a page with nothing on it but the
+  question — *"Papa asks you, for La Veillée:"* — the page it is about if
+  it is about one, a large place to write, an optional title and, for a
+  question not about a page, an optional *"When was it?"*. It works once.
+  *Thank you — your answer is with Papa now. It becomes a page of the book
+  once they have read it.*
+- **The answer comes back as a draft**, by the person asked, titled with
+  the question (or theirs), with the question quoted above it in the
+  asker's words — read years later, an answer without its question is half
+  a page. A question about a page makes an answer to it (F69): dated that
+  page's day and kept to that page's audience.
+- **The asker is told** on the timeline — *"Mamie answered “What was I
+  like at three?” — read it, and publish it."* — until they publish it.
+  Nothing is sent anywhere; the book says so when somebody next opens it.
+- `/questions` lists what has been asked: waiting (with *Withdraw*),
+  answered (linking to the page, or to the draft while it is one),
+  withdrawn, or expired.
+
+### Design
+
+- **The token is the credential**, as a write link's is: 256 random bits,
+  stored only as its SHA-256 (`questions.py`, same reasoning as
+  `write_links.py`), shown once. A lost link is withdrawn and asked again.
+  `/q/<token>` is on `test_security.py`'s public allowlist with that
+  reason, and gives the same page and the same 404 for a token that
+  matches nothing as for one answered, withdrawn or expired — a link that
+  worked once says nothing more once it doesn't.
+- **Works without accounts.** Write links only exist with accounts on;
+  most families never switch them on. The link carries everything, and
+  the CSRF token comes from the anonymous session Flask-WTF already sets.
+- **A draft, never a page.** The same decision F57 made for the share
+  sheet: a link can be forwarded, and a book that cannot delete stories
+  must never have a page written into it by whoever ended up holding one.
+  At worst, the asker reads a stranger's draft and archives it.
+- **Neutralized like a write link.** The answer's `<` and `>` are escaped
+  before it reaches the markdown renderer, which passes HTML through —
+  the person writing is not an account holder. Capped at 20,000
+  characters; the title is escaped on render like every title.
+- **Open for 90 days** (`OPEN_DAYS`), a constant rather than a knob: long
+  enough for someone who gets round to letters, short enough that a link
+  forwarded into a family chat does not stay a way into the book for good.
+- **F40 holds.** A question about a page can only be asked by someone who
+  can read it; to anyone else it is not listed on `/questions` (its wording
+  is about that page) and cannot be withdrawn; its answer is kept to that
+  page's audience. The person asked does see the page's title and date —
+  the asker, who could read it, chose to ask them about it — which is the
+  one sanctioned unscoped read in `routes_questions.py`, counted in
+  `test_groups.py`'s ratchet with that reason.
+- **Who is told, who may withdraw.** With accounts on, the timeline tells
+  the asker and nobody else, and only the asker or an admin may withdraw.
+  With a single password there is one identity, so everyone.
+- **Kept out of backups.** `questions.json` holds token hashes, so it is
+  one of `backup.CREDENTIAL_FILENAMES`: in an admin's export only, and never
+  restored — an open question is live state, and an answered one already
+  lives on as its page.
+- **A route file of its own**, `routes_questions.py`, registered on the
+  `pages` blueprint like the others and added to every list of route files
+  the tests keep (the audience ratchet, the view-helper import guard).
+
+### Scope cuts
+
+- **No reminders.** Nothing in the app sends anything; the asker can send
+  the link again from wherever they first sent it.
+- **One answer per question.** A question for three cousins is three
+  questions.
+- **No photos in an answer.** The page stays one text box, the way F19's
+  delegate page is; the asker can add photos to the draft before
+  publishing.
+
+### Tests
+
+`tests/test_questions.py` (35): the hash stored and never the token,
+empty questions and names refused, input capped and folded; an answer as a
+draft by the person asked, with its question quoted; one use; withdrawn and
+expired links closed; HTML neutralized; an empty answer refused with the
+question still open; an answer about a page dated and linked beside it; a
+malformed file; waiting drafts. The asking page: the link shown once,
+reasons for refusals, asking from a story page, a draft refused, withdraw
+and its 404. The link: no login needed and no way into the book, an answer
+through it, a bad date, wrong tokens, a spent link indistinguishable from
+a wrong one, French. The timeline telling the asker, and with accounts
+only the asker. F40: an outsider can neither ask about nor see a question
+about a scoped page, nor withdraw one; an answer about it is kept to its
+group; only the asker or an admin may withdraw; no question file in a
+family member's backup. `test_backup_credentials.py` cross-checks the
+filename, `test_security.py` lists the public route.
+
+Verified in headless Chromium: from *First bike ride*, *Ask someone for
+theirs* made a link with a share button; opened in a second browser with
+no session and a French locale, the page showed only the question, the
+page it was about and a place to write (screenshot at 390px); answering
+thanked her in French and the link then said it was no longer open; back
+in the first browser, the timeline said *Mamie answered …* and its link
+opened the draft in the editor.
+
+## F71. Catching up from a pile of photos
+
+### The problem
+
+The commonest reason a book goes quiet is not that nothing happened but
+that it all happened at once: a fortnight away, two hundred photos, and
+the instant form (F43) takes them one page at a time. By the time a parent
+sits down to it, it is a chore, so it does not get done, and F30's nudge
+says "nothing new in three months" about the three busiest months of the
+year.
+
+### What it does
+
+`/catch-up` (linked from the instant form as *Many photos? Catch up in one
+go*, and from F30's quiet-spell nudge as *Or catch up from your photos*)
+takes up to 60 photos in one pick. Each photo's own date is read in the
+browser with F66's `PhotoDate.readTakenDate`, the photos are grouped by day,
+oldest first, and each day is drawn as a card: its date (editable), its
+thumbnails, and an optional line. *Save as drafts* then makes one draft
+instant per day.
+
+A day's draft is: its first photo as the **cover** (what the timeline shows
+for an instant), the line as its text and title, then every other photo of
+the day, in the order picked. With no line the server names it as it names
+any untitled instant. Nothing is published — the drafts wait in Drafts, to
+be read, trimmed and published when the parent has a minute, which is the
+same promise F57's share target makes and for the same reason: a batch
+tool that published would put sixty photos in front of the family before
+anyone had looked at them.
+
+### Decisions
+
+- **No new endpoint.** `catchup.js` makes the same three calls the instant
+  form does — `POST /api/stories` (kind `instant`, `draft: true`), one
+  `POST …/images` per photo, then `PUT` with the cover and the text — so
+  every validation, re-encoding and audience rule those already enforce
+  applies unchanged. `tests/test_catchup.py` replays them call for call.
+- **One day at a time, resumable.** Days are saved in sequence; a day
+  remembers the draft it created and the photos already up, so trying
+  again after a dropped connection finishes that day instead of starting a
+  second draft of it. A `beforeunload` guard is held while saving.
+- **A refused photo is left out, not fatal.** If the server answered and
+  refused a file (a corrupt JPEG, an unreadable format) that photo is
+  skipped and counted in the final message; if there was no answer at all,
+  the day stops and the page says which day to try again from. The status
+  code riding on the error is what tells the two apart.
+- **Undated photos go to today, and the day says so.** A screenshot or a
+  photo sent through a messaging app has no EXIF date; it joins today's
+  card, which carries a note asking the parent to change the date if that
+  is wrong, rather than being guessed into a neighbouring day.
+- **60 at a time.** More than that in one page is a phone running out of
+  memory half-way. Picking more takes the first 60 and says how many are
+  left for the next go.
+- **HEIC.** A browser cannot draw one, so its tile shows the filename; the
+  server converts it on upload as it does everywhere else.
+- **Who wrote it.** With narrators configured, the author chips (F1) are
+  shown once for the whole batch.
+
+The pure part — grouping, the 60 cap, what a day's draft says — is
+`app/static/js/catchup-logic.js`, tested under Node in
+`tests/js/catchup_logic_test.mjs`.
+
+## F72. The year, bound
+
+### The problem
+
+`/book` (F10) is the whole book, which after a few years is too much to
+print and too much to sit down with. A family thinks in years — the one
+that is ending, the one the child was two — and the app had no way to hold
+one up on its own.
+
+### What it does
+
+`/year/<year>` is one calendar year of the book:
+
+1. **A cover** — the book's title, the year, the child's age across it
+   ("From 2 years old to 3 years old", when the birth date is set and the
+   two ends differ), how many pages were written and photos kept, and the
+   voices if there was more than one.
+2. **The year in photos** — up to twelve, as a contact sheet, each a link
+   to its page.
+3. **This year's firsts** — the year's milestones (F28).
+4. **The pages** — every readable page of the year, rendered exactly as
+   `/book` renders them (the loop now lives in `_book_entries.html`, shared
+   by both).
+
+*Print / save as PDF* gives the cover, the contact sheet and the firsts a
+page each before the stories; *Download as EPUB* (`/year/<year>.epub`)
+builds the same EPUB as F10's, titled "<book> — <year>". Previous/next year
+and *The whole book* sit at the foot.
+
+### Ways in
+
+- Every year marker on the timeline is a link to its year — only for a
+  year with readable pages; a year of nothing but sealed letters stays
+  plain text, because it has nothing to bind yet.
+- Each year-chapter title in `/book` links to its year.
+- **At the turn of the year** the timeline says so: through December,
+  "2026 is nearly a whole chapter — read it bound, or print it."; through
+  January, the same for the year just ended. Not the rest of the year —
+  an offer that is always there is wallpaper.
+
+### Decisions
+
+- **Which photos stand for a year** (`timeline.year_photos`, pure): taken
+  a month at a time — each month's first photo, then each month's second,
+  and so on — until twelve, then shown in date order. Without that, the
+  fortnight with sixty photos *is* the year. Within a month a story offers
+  its cover before the photos in its text (`timeline.story_photos`), so the
+  picture someone chose to stand for a page stands for it here too. Only
+  bare `.jpg`/`.png` filenames that pass `is_valid_filename` count — a
+  voice memo, a path or a remote URL never does.
+- **Scoped like everything else.** The year is built from
+  `visible_stories()`, so a page kept to a group is not in an outsider's
+  year, its photos are not on their contact sheet, its first is not among
+  their firsts, and a year made only of such pages is a 404 for them —
+  as is a year with nothing in it at all.
+- **No new storage.** Nothing is generated or cached; the year is read off
+  the stories each time, like the book it is a slice of.
+
+## F73. The listening bar
+
+### The problem
+
+A voice memo is something you listen to while doing something else — and
+in Veillée, doing anything else meant following a link, and following a
+link stopped the memo. Every page is an ordinary page load, and a page
+load silences the page before it.
+
+### What it does
+
+On a story page each memo's native player becomes a *▶ Listen* button.
+Pressing it plays the memo in **the listening bar**: a pill at the foot of
+every logged-in page with play/pause, the story's title (a link back to
+it), the time, a seek bar and a close button. The button on the page
+follows the bar (*❚❚ Pause* while its memo is the one sounding). F56's
+lock-screen metadata is set by the bar now, from the same values.
+
+**While something is playing, the reader can go anywhere.** A link or a
+form opens in a full-window frame *above* the page that is playing, and
+the bar — with its `<audio>` — lives in that first page and never unloads.
+The address bar and tab title follow the frame, the back button walks back
+through the framed pages, and going back past the first one closes the
+frame on the page underneath. Closing the bar while framed reloads the
+page being read as an ordinary page.
+
+**Anything that does reload the window** — a refresh, a typed address, a
+link followed while paused — saves where the memo was (sessionStorage,
+per tab, forgotten after six hours) and the next page puts the bar back at
+the same second: playing if the browser allows it, paused and one tap
+away if not (iPhones do not allow it).
+
+### Decisions
+
+- **A frame rather than swapping page content.** Fetching the next page
+  and replacing `<main>` would keep the sound too, but every page script
+  in the app assumes it runs once on a fresh document — the timeline's
+  filters, story.js's arrow keys and swipe, the editor's unload guards —
+  and each would leak listeners into the next page or need teaching how
+  to be torn down. In the frame every page is a whole, normal page load,
+  so nothing had to change and nothing written later has to know.
+- **Only while playing.** A paused or empty bar changes nothing about how
+  the app navigates; the frame exists only when it is the thing keeping a
+  sound alive.
+- **What stays an ordinary navigation** (`PlayerLogic.opensInFrame`): other
+  sites, new tabs and modified clicks, downloads, `/export`, EPUBs, media
+  files, `/logout`. From inside the frame such a link is followed by the
+  whole window.
+- **Logging out ends it.** A page without the bar is a page for someone
+  not logged in: shown in the frame, it takes over the whole window, and
+  the saved position is cleared.
+- **Framing is same-origin, not off.** `frame-ancestors` is `'self'` and
+  `X-Frame-Options` is `SAMEORIGIN` (they were `'none'`/`DENY`): the book
+  framing itself is the whole feature, and every other origin is still
+  refused, which is all clickjacking defence asks for.
+- **What a saved state may say** (`PlayerLogic.cleanState`): the source
+  must be a memo URL of this book (`/story/<id>/media/<file>`, no `..`),
+  the link back a local path, the artwork a `/static/` path. Anything else
+  is dropped rather than played.
+- **The native control is still in the markup.** Without JavaScript the
+  memo plays where it always did.
+- Not in the bar: the editor's memo review and the evening's (F64) memos,
+  which are things you do on that page.

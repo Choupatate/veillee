@@ -24,7 +24,7 @@ import shutil
 import unicodedata
 from dataclasses import dataclass
 from datetime import date as date_cls
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -82,6 +82,14 @@ class Story:
     sources: list = None
     milestone: Optional[str] = None
     audience: list = None  # group slugs; empty means everyone (F40)
+    # When the story stopped being a draft (F67) — what "new since your last
+    # visit" measures, since `created` is when a draft was started and
+    # `date` is the day the memory is about. None on a draft, and on a
+    # story written before F67 existed (callers fall back to `created`).
+    published: Optional[datetime] = None
+    # The story this one answers (F69): another voice's memory of the same
+    # thing. Set once at creation and carried over, like `kind`.
+    answers: Optional[str] = None
 
     def __post_init__(self):
         if self.people is None:
@@ -163,6 +171,7 @@ def _parse_post(story_id: str, post: frontmatter.Post, include_body: bool) -> St
     updated = metadata.get("updated")
     if isinstance(updated, str):
         updated = datetime.fromisoformat(updated)
+    published = _parse_datetime(metadata.get("published"))
     return Story(
         id=story_id,
         title=title,
@@ -181,7 +190,34 @@ def _parse_post(story_id: str, post: frontmatter.Post, include_body: bool) -> St
         sources=_parse_sources(metadata.get("sources")),
         milestone=_parse_milestone(metadata.get("milestone")),
         audience=parse_string_list(metadata.get("audience")),
+        published=None if metadata.get("draft") is True else published,
+        answers=_parse_answers(metadata.get("answers"), story_id),
     )
+
+
+def _parse_answers(value, own_id: str) -> Optional[str]:
+    """Tolerant parsing of `answers` (F69): a story id, or None. A value
+    that is not a valid id — or names the story itself — is dropped rather
+    than raised (files outlive edits)."""
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if not is_valid_story_id(value) or value == own_id:
+        return None
+    return value
+
+
+def _parse_datetime(value) -> Optional[datetime]:
+    """Tolerant parsing of an optional timestamp field: a hand-edited or
+    malformed value is treated as absent rather than raised."""
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, str):
+        try:
+            return datetime.fromisoformat(value)
+        except ValueError:
+            return None
+    return None
 
 
 MAX_TAGS = 20
@@ -320,12 +356,16 @@ def _write_index(stories_dir, story_id: str, title: str, story_date: date_cls,
                   unlock: Optional[date_cls] = None, archived: bool = False,
                   kind: str = "story", people: Optional[list] = None,
                   tags: Optional[list] = None, sources: Optional[list] = None,
-                  milestone: Optional[str] = None, audience: Optional[list] = None) -> None:
+                  milestone: Optional[str] = None, audience: Optional[list] = None,
+                  published: Optional[datetime] = None,
+                  answers: Optional[str] = None) -> None:
     post = frontmatter.Post(body)
     post["title"] = title
     post["date"] = story_date.isoformat()
     post["created"] = created.isoformat()
     post["updated"] = updated.isoformat()
+    if published and not draft:
+        post["published"] = published.isoformat()
     if cover:
         post["cover"] = cover
     if author:
@@ -348,6 +388,8 @@ def _write_index(stories_dir, story_id: str, title: str, story_date: date_cls,
         post["milestone"] = milestone
     if audience:
         post["audience"] = audience
+    if answers:
+        post["answers"] = answers
     index_path = Path(stories_dir) / story_id / "index.md"
     tmp_path = index_path.with_suffix(".md.tmp")
     tmp_path.write_text(frontmatter.dumps(post) + "\n", encoding="utf-8")
@@ -359,11 +401,12 @@ def create_story(stories_dir, title: str, story_date: date_cls, body: str = "",
                   unlock: Optional[date_cls] = None, archived: bool = False,
                   kind: str = "story", people: Optional[list] = None,
                   tags: Optional[list] = None, sources: Optional[list] = None,
-                  milestone: Optional[str] = None, audience: Optional[list] = None) -> str:
+                  milestone: Optional[str] = None, audience: Optional[list] = None,
+                  answers: Optional[str] = None) -> str:
     """Create a new story folder, returning its story_id (the folder name).
 
-    On slug collision, append -2, -3, ... to the slug. `kind` is set once
-    here and never changes afterwards (see save_story).
+    On slug collision, append -2, -3, ... to the slug. `kind` and `answers`
+    are set once here and never change afterwards (see save_story).
     """
     stories_dir = Path(stories_dir)
     slug = slugify(title)
@@ -380,7 +423,7 @@ def create_story(stories_dir, title: str, story_date: date_cls, body: str = "",
     _write_index(stories_dir, story_id, title, story_date, now, now, None, body, author=author,
                  draft=draft, unlock=unlock, archived=archived, kind=kind,
                  people=people, tags=tags, sources=sources, milestone=milestone,
-                 audience=audience)
+                 audience=audience, published=None if draft else now, answers=answers)
     return story_id
 
 
@@ -411,7 +454,18 @@ def save_story(stories_dir, story_id: str, title: str, story_date: date_cls,
     if existing is None:
         raise FileNotFoundError(story_id)
     _snapshot_version(stories_dir, story_id)
-    created = existing.created or datetime.now()
+    now = datetime.now()
+    created = existing.created or now
+    # F67: a story is published the moment it stops being a draft, and keeps
+    # that moment through every later edit — fixing a typo does not make a
+    # page new again. A story from before F67 is taken to have been
+    # published when it was created.
+    if draft:
+        published = None
+    elif existing.draft:
+        published = now
+    else:
+        published = existing.published or created
     if cover is None:
         cover = existing.cover
     if author is None:
@@ -426,10 +480,11 @@ def save_story(stories_dir, story_id: str, title: str, story_date: date_cls,
         milestone = existing.milestone
     if audience is None:
         audience = existing.audience
-    _write_index(stories_dir, story_id, title, story_date, created, datetime.now(), cover, body,
+    _write_index(stories_dir, story_id, title, story_date, created, now, cover, body,
                  author=author, draft=draft, unlock=unlock, archived=archived,
                  kind=existing.kind, people=people, tags=tags, sources=sources,
-                 milestone=milestone, audience=audience)
+                 milestone=milestone, audience=audience, published=published,
+                 answers=existing.answers)
 
 
 # --- .versions/: every save keeps the one before it ---------------------------
@@ -565,6 +620,68 @@ def save_image_to(dir_path: Path, file_storage) -> str:
         )
 
     return filename
+
+
+#: EXIF tags for when a photo was taken (F66), most trustworthy first. Not
+#: 0x0132 DateTime: that one is when the file was last written, which an
+#: editing app or a messaging app's re-save will happily make "today".
+_EXIF_IFD = 0x8769
+_EXIF_TAKEN_TAGS = (0x9003, 0x9004)  # DateTimeOriginal, DateTimeDigitized
+#: A camera whose clock was never set says 1970 or 1980; nothing happened
+#: on those days as far as the book is concerned.
+_DEAD_CLOCK_YEARS = {1970, 1980}
+
+
+def parse_exif_date(text, today: date_cls | None = None) -> date_cls | None:
+    """`"2023:06:18 14:02:11"` → `date(2023, 6, 18)`, or None for anything a
+    family should not see a story dated by: not a date, before 1900, a dead
+    clock's default, or later than tomorrow (a day's grace for a camera a
+    time zone ahead). The same rules as `photo-date.js`'s `parseExifDate`."""
+    m = re.match(r"^(\d{4})[:\-](\d{2})[:\-](\d{2})", str(text or "").strip())
+    if not m:
+        return None
+    try:
+        taken = date_cls(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+    if taken.year < 1900 or taken.year in _DEAD_CLOCK_YEARS:
+        return None
+    limit = (today or date_cls.today()) + timedelta(days=1)
+    if taken > limit:
+        return None
+    return taken
+
+
+def photo_taken_on(file_storage, today: date_cls | None = None) -> date_cls | None:
+    """The day an uploaded photo was taken, from its EXIF, or None (F66).
+
+    Reads the upload's stream and rewinds it, so the same `file_storage`
+    can be handed to `save_image` afterwards. Never raises: a photo whose
+    date cannot be read is still a photo. The browser does the same
+    reading in `photo-date.js` for uploads it makes itself; this is for
+    the ones that arrive without the editor in between (the share sheet).
+    """
+    stream = file_storage.stream
+    try:
+        start = stream.tell()
+    except (AttributeError, OSError):
+        start = 0
+    try:
+        with Image.open(stream) as image:
+            exif = image.getexif()
+            sub = exif.get_ifd(_EXIF_IFD)
+            for tag in _EXIF_TAKEN_TAGS:
+                taken = parse_exif_date(sub.get(tag), today)
+                if taken:
+                    return taken
+    except Exception:
+        return None
+    finally:
+        try:
+            stream.seek(start)
+        except (AttributeError, OSError):
+            pass
+    return None
 
 
 def save_image(stories_dir, story_id: str, file_storage) -> str:
