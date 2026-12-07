@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Ask the family") }} — {{ app_title }}{% endblock %}
+{% block body_class %}page-admin{% endblock %}
+{% block content %}
+<div class="admin questions">
+  <p class="admin__back"><a href="{{ url_for('pages.timeline') }}">&lsaquo; {{ _("Timeline") }}</a></p>
+  <h1 class="admin__title">{{ _("Ask the family") }}</h1>
+  <p class="admin__hint">
+    {{ _("Some memories are only in someone else's head. Ask them a question, and send them the link: they answer on a page of its own, with no account and no password, and their answer comes back here as a draft for you to read and publish.") }}
+  </p>
+
+  {% if new_link %}
+  <div class="questions__new" role="status">
+    <p class="admin__hint"><strong>{{ _("Send this link to {name} — it is shown only once:", name=asked.to) }}</strong></p>
+    <p class="admin__token"><code id="new-question-url">{{ new_link }}</code></p>
+    <p class="admin__share-row">
+      <button type="button" class="btn admin__share" hidden
+              data-share-url="{{ new_link }}"
+              data-share-source="new-question-url"
+              data-share-title="{{ app_title }}"
+              data-share-text="{{ asked.text }}"></button>
+    </p>
+  </div>
+  {% endif %}
+
+  <form class="admin__form" method="post" action="{{ url_for('pages.questions_page') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if about %}
+    <input type="hidden" name="about" value="{{ about.id }}">
+    <p class="questions__about">{{ _("About “{title}”, {date}. Their answer will sit beside that page.", title=about.title, date=about.date|longdate) }}</p>
+    {% endif %}
+    <label class="login__label" for="question-text">{{ _("Your question") }}</label>
+    <textarea class="login__input login__textarea" id="question-text" name="text" rows="3" maxlength="300" required
+              placeholder="{% if about %}{{ _('What do you remember about that day?') }}{% else %}{{ _('What was I like when I was three?') }}{% endif %}"></textarea>
+
+    <label class="login__label" for="question-to">{{ _("Who are you asking?") }}</label>
+    <input class="login__input" type="text" id="question-to" name="to" maxlength="60" required
+           placeholder="{{ _('e.g. Grandma') }}">
+
+    {% if not own_name %}
+    <label class="login__label" for="question-from">{{ _("Signed (optional)") }}</label>
+    <input class="login__input" type="text" id="question-from" name="asked_by" maxlength="60"
+           list="question-from-authors">
+    {% if authors %}
+    <datalist id="question-from-authors">
+      {% for a in authors %}<option value="{{ a }}">{% endfor %}
+    </datalist>
+    {% endif %}
+    {% endif %}
+
+    <button class="btn btn--primary login__submit" type="submit">{{ _("Make the link") }}</button>
+    <p class="questions__hint">{{ _n("The link works once, for {n} day.", "The link works once, for {n} days.", open_days) }}</p>
+  </form>
+
+  {% if rows %}
+  <h2 class="admin__subtitle">{{ _("Questions asked") }}</h2>
+  <ul class="admin__list questions__list">
+    {% for row in rows %}
+    {% set q = row.question %}
+    <li class="admin__row questions__row">
+      <span class="admin__row-name questions__row-text">
+        <span class="questions__row-q">{{ q.text }}</span>
+        <span class="questions__row-meta">{{ _("To {name}", name=q.to) }}{% if row.about %} &middot; <a href="{{ url_for('pages.story', story_id=row.about.id) }}">{{ row.about.title }}</a>{% endif %}</span>
+      </span>
+      {% if row.status == 'answered' %}
+        {% if row.answered_story %}
+        <a class="admin__row-status admin__row-status--active" href="{{ url_for('pages.story', story_id=row.answered_story.id) }}">{{ _("Answered") }}</a>
+        {% elif row.answered_draft %}
+        <a class="admin__row-status admin__row-status--pending" href="{{ url_for('pages.edit_story', story_id=q.story_id) }}">{{ _("Answered — read it") }}</a>
+        {% else %}
+        <span class="admin__row-status admin__row-status--active">{{ _("Answered") }}</span>
+        {% endif %}
+      {% elif row.status == 'open' %}
+        <span class="admin__row-status">{{ _("Waiting") }}</span>
+        {% if row.may_withdraw %}
+        <form method="post" action="{{ url_for('pages.withdraw_question', question_id=q.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn admin__row-action">{{ _("Withdraw") }}</button>
+        </form>
+        {% endif %}
+      {% else %}
+        <span class="admin__row-status admin__row-status--disabled">{{ _("Withdrawn") if row.status == 'withdrawn' else _("Expired") }}</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/share-logic.js') }}"></script>
+<script src="{{ url_for('static', filename='js/share-link.js') }}"></script>
+{% endblock %}

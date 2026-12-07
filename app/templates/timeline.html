@@ -58,6 +58,13 @@
      data-many="{{ _('…and {n} more, marked “new” below.') }}" hidden></p>
 </section>
 <template id="timeline-new-pill"><span class="timeline__new-pill">{{ _("new") }}</span></template>
+{# F70: an answer is a draft until the asker has read it. #}
+{% for q in waiting_answers %}
+<p class="timeline__nudge timeline__nudge--answer">
+  {{ _("{name} answered “{question}” —", name=q.to, question=q.text|truncate(80, True, '…')) }}
+  <a href="{{ url_for('pages.edit_story', story_id=q.story_id) }}">{{ _("read it, and publish it.") }}</a>
+</p>
+{% endfor %}
 {% if quiet_months %}
 <p class="timeline__nudge">
   {{ _n("Nothing new in {n} month —", "Nothing new in {n} months —", quiet_months) }}
@@ -183,6 +190,8 @@
   &middot;
   {% endif %}
   <a href="{{ url_for('pages.evening') }}">{{ _("Read together tonight") }}</a>
+  &middot;
+  <a href="{{ url_for('pages.questions_page') }}">{{ _("Ask the family a question") }}</a>
   &middot;
   <a href="{{ url_for('pages.random_page') }}">{{ _("Open a page at random") }}</a>
   &middot;

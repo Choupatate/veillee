@@ -209,6 +209,11 @@ Data layer — pure functions, no Flask, each taking its directory explicitly
   book nobody logs into, and keying this off `password` gave that book an
   ephemeral key — logging its family out on every restart, silently, which
   is the exact failure F59 exists to prevent.
+- `app/questions.py` — asking someone outside the book for a memory (F70):
+  `questions.json` in the stories folder, written through `jsonstore`,
+  holding each question and the SHA-256 of its one-use link token. An
+  answer becomes a **draft** page (`answers` set when the question was
+  about a page, F69), and the file is one of `backup.CREDENTIAL_FILENAMES`.
 - `app/throttle.py` — the per-IP login lockout (10 failures / 15 minutes),
   in memory and deliberately not persisted.
 - `app/jsonstore.py` — `write_json(path, data)`: the one way a sidecar JSON
@@ -264,7 +269,7 @@ Data layer — pure functions, no Flask, each taking its directory explicitly
 
 Web layer — Flask, split by resource. Every page route file registers
 onto the one `pages` blueprint, so `url_for("pages.xxx")` never cares
-which file a route's code sits in. `create_app` imports the six for that
+which file a route's code sits in. `create_app` imports them all for that
 side effect; **no route file imports another**.
 
 - `app/__init__.py` — `create_app()` factory; all config comes from
@@ -284,11 +289,14 @@ side effect; **no route file imports another**.
   every page and API route except `/manifest.webmanifest` (must stay
   public for home-screen install) and `/login` itself.
 - `app/routes_pages.py` (+ `routes_accounts.py`, `routes_people.py`,
-  `routes_groups.py`, `routes_settings.py`, `routes_themes.py`) — HTML
-  page routes: timeline/story/book/firsts/growth/almanac pages, account
-  management, the family tree and person pages, audience groups, the
-  first-run wizard and Settings (F51), and the theme-making pages (F50) —
-  the last two behind `admin_required_in_accounts_mode`. `routes_pages.py`
+  `routes_groups.py`, `routes_settings.py`, `routes_themes.py`,
+  `routes_questions.py`) — HTML page routes: timeline/story/book/firsts/
+  growth/almanac pages, account management, the family tree and person
+  pages, audience groups, the first-run wizard and Settings (F51), the
+  theme-making pages (F50) — those two behind
+  `admin_required_in_accounts_mode` — and asking the family a question
+  (F70), whose `/q/<token>` is public: the token is the credential, as a
+  write link's is, and the answer lands as a draft. `routes_pages.py`
   also owns `/licences` (F53) and the two lists behind it: `VENDORED_LICENCES`
   names each browser-served bundle and the path to its licence file, which
   the page **reads at request time** so the notice on screen cannot drift

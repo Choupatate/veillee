@@ -176,6 +176,10 @@ complete rather than merely intended to be.
   any page starts another voice's memory of the same day, linked both ways
   — a second page in the book rather than a comment under the first, held
   to the first page's audience
+- **F70** — Asking the family a question: a one-use link carries a
+  question to someone outside the book — no account, no password, accounts
+  on or off — and their answer comes back as a draft page for the asker to
+  read and publish, beside the page it was about if it was about one
 
 # Feature spec — F1: Authors ("two voices, one book")
 
@@ -9521,3 +9525,117 @@ opened the editor dated 18 June 2023 under "Your memory of First bike ride
 · Papa"; saving landed on the new page with "In answer to First bike ride ·
 Papa", and the original then listed it under "Remembered too". No console
 errors.
+
+## F70. Asking the family a question
+
+Most of a child's early years are remembered by people who will never log
+in to anything: a grandmother, a great-uncle, the neighbour who minded them
+on Wednesdays. Their memories are the ones a family book loses first, and
+the book had no way to ask for them. F19's write links come close, but they
+need accounts switched on, write a story *for* an account holder, and ask
+nothing — a blank page is a hard thing to hand a grandparent.
+
+A question is easier to answer than a blank page. So: **ask one**.
+
+### What it does
+
+- **`/questions`** (timeline footer: *Ask the family a question*; and on
+  every page of the book, beside F69's invitation: *Ask someone for
+  theirs*). Write the question — *"What was I like when I was three?"* —
+  and who it is for, and sign it if accounts are off (with accounts on it
+  is signed with the account's name). *Make the link* shows the link once,
+  with F56's share button to hand it straight to a messaging app.
+- **The link** (`/q/<token>`) opens a page with nothing on it but the
+  question — *"Papa asks you, for La Veillée:"* — the page it is about if
+  it is about one, a large place to write, an optional title and, for a
+  question not about a page, an optional *"When was it?"*. It works once.
+  *Thank you — your answer is with Papa now. It becomes a page of the book
+  once they have read it.*
+- **The answer comes back as a draft**, by the person asked, titled with
+  the question (or theirs), with the question quoted above it in the
+  asker's words — read years later, an answer without its question is half
+  a page. A question about a page makes an answer to it (F69): dated that
+  page's day and kept to that page's audience.
+- **The asker is told** on the timeline — *"Mamie answered “What was I
+  like at three?” — read it, and publish it."* — until they publish it.
+  Nothing is sent anywhere; the book says so when somebody next opens it.
+- `/questions` lists what has been asked: waiting (with *Withdraw*),
+  answered (linking to the page, or to the draft while it is one),
+  withdrawn, or expired.
+
+### Design
+
+- **The token is the credential**, as a write link's is: 256 random bits,
+  stored only as its SHA-256 (`questions.py`, same reasoning as
+  `write_links.py`), shown once. A lost link is withdrawn and asked again.
+  `/q/<token>` is on `test_security.py`'s public allowlist with that
+  reason, and gives the same page and the same 404 for a token that
+  matches nothing as for one answered, withdrawn or expired — a link that
+  worked once says nothing more once it doesn't.
+- **Works without accounts.** Write links only exist with accounts on;
+  most families never switch them on. The link carries everything, and
+  the CSRF token comes from the anonymous session Flask-WTF already sets.
+- **A draft, never a page.** The same decision F57 made for the share
+  sheet: a link can be forwarded, and a book that cannot delete stories
+  must never have a page written into it by whoever ended up holding one.
+  At worst, the asker reads a stranger's draft and archives it.
+- **Neutralized like a write link.** The answer's `<` and `>` are escaped
+  before it reaches the markdown renderer, which passes HTML through —
+  the person writing is not an account holder. Capped at 20,000
+  characters; the title is escaped on render like every title.
+- **Open for 90 days** (`OPEN_DAYS`), a constant rather than a knob: long
+  enough for someone who gets round to letters, short enough that a link
+  forwarded into a family chat does not stay a way into the book for good.
+- **F40 holds.** A question about a page can only be asked by someone who
+  can read it; to anyone else it is not listed on `/questions` (its wording
+  is about that page) and cannot be withdrawn; its answer is kept to that
+  page's audience. The person asked does see the page's title and date —
+  the asker, who could read it, chose to ask them about it — which is the
+  one sanctioned unscoped read in `routes_questions.py`, counted in
+  `test_groups.py`'s ratchet with that reason.
+- **Who is told, who may withdraw.** With accounts on, the timeline tells
+  the asker and nobody else, and only the asker or an admin may withdraw.
+  With a single password there is one identity, so everyone.
+- **Kept out of backups.** `questions.json` holds token hashes, so it is
+  one of `backup.CREDENTIAL_FILENAMES`: in an admin's export only, and never
+  restored — an open question is live state, and an answered one already
+  lives on as its page.
+- **A route file of its own**, `routes_questions.py`, registered on the
+  `pages` blueprint like the others and added to every list of route files
+  the tests keep (the audience ratchet, the view-helper import guard).
+
+### Scope cuts
+
+- **No reminders.** Nothing in the app sends anything; the asker can send
+  the link again from wherever they first sent it.
+- **One answer per question.** A question for three cousins is three
+  questions.
+- **No photos in an answer.** The page stays one text box, the way F19's
+  delegate page is; the asker can add photos to the draft before
+  publishing.
+
+### Tests
+
+`tests/test_questions.py` (35): the hash stored and never the token,
+empty questions and names refused, input capped and folded; an answer as a
+draft by the person asked, with its question quoted; one use; withdrawn and
+expired links closed; HTML neutralized; an empty answer refused with the
+question still open; an answer about a page dated and linked beside it; a
+malformed file; waiting drafts. The asking page: the link shown once,
+reasons for refusals, asking from a story page, a draft refused, withdraw
+and its 404. The link: no login needed and no way into the book, an answer
+through it, a bad date, wrong tokens, a spent link indistinguishable from
+a wrong one, French. The timeline telling the asker, and with accounts
+only the asker. F40: an outsider can neither ask about nor see a question
+about a scoped page, nor withdraw one; an answer about it is kept to its
+group; only the asker or an admin may withdraw; no question file in a
+family member's backup. `test_backup_credentials.py` cross-checks the
+filename, `test_security.py` lists the public route.
+
+Verified in headless Chromium: from *First bike ride*, *Ask someone for
+theirs* made a link with a share button; opened in a second browser with
+no session and a French locale, the page showed only the question, the
+page it was about and a place to write (screenshot at 390px); answering
+thanked her in French and the link then said it was no longer open; back
+in the first browser, the timeline said *Mamie answered …* and its link
+opened the draft in the editor.

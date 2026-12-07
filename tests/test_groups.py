@@ -257,7 +257,7 @@ def test_the_author_still_sees_a_story_they_scoped_away_from_themselves(scoped_a
 ROUTE_FILES = (
     "views.py", "routes_pages.py", "routes_people.py", "routes_groups.py",
     "routes_accounts.py", "routes_settings.py", "routes_themes.py",
-    "routes_api.py", "routes_api_people.py",
+    "routes_api.py", "routes_api_people.py", "routes_questions.py",
 )
 
 # Anything in storage.py that hands back stories without a viewer in hand.
@@ -275,6 +275,9 @@ UNSCOPED_ENTRY_POINTS = ("storage.list_stories(", "storage.get_story(")
 #   routes_groups  — two per-group story counts on an admin screen; they
 #                    count, and never render a title or body.
 #   routes_api     — inside _readable_story_or_error (the gate itself).
+#   routes_questions — the page a question link is about, for the person
+#                    asked, who has no session to scope by: the asker could
+#                    read that page, and chose to ask about it (F70).
 ALLOWED_UNSCOPED = {
     "views.py": 2,
     "routes_pages.py": 4,
@@ -285,6 +288,7 @@ ALLOWED_UNSCOPED = {
     "routes_settings.py": 0,
     "routes_themes.py": 0,
     "routes_api_people.py": 0,
+    "routes_questions.py": 1,
 }
 
 

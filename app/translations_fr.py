@@ -1106,4 +1106,68 @@ TRANSLATIONS_FR = {
     "Remembered too": "D'autres s'en souviennent",
     "Add your memory of this": "Ajouter votre souvenir",
     "Your memory of": "Votre souvenir de",
+    # F70: asking the family a question.
+    "A question for you": "Une question pour vous",
+    "A question for you, for {book}:": "Une question pour vous, pour {book} :",
+    "{name} asks you, for {book}:": "{name} vous demande, pour {book} :",
+    "A title (optional)": "Un titre (optionnel)",
+    "About “{title}”, {date}.": "À propos de « {title} », {date}.",
+    "About “{title}”, {date}. Their answer will sit beside that page.":
+        "À propos de « {title} », {date}. Sa réponse se placera à côté de cette page.",
+    "Answered": "Répondue",
+    "Answered — read it": "Répondue — à lire",
+    "Ask someone for theirs": "Demander le sien à quelqu'un",
+    "Ask the family": "Demander à la famille",
+    "Ask the family a question": "Poser une question à la famille",
+    "Expired": "Expirée",
+    "Make the link": "Créer le lien",
+    "Questions asked": "Questions posées",
+    "Send my answer": "Envoyer ma réponse",
+    "Send this link to {name} — it is shown only once:":
+        "Envoyez ce lien à {name} — il n'est affiché qu'une fois :",
+    "Signed (optional)": "Signé (optionnel)",
+    "Some memories are only in someone else's head. Ask them a question, and send them the "
+    "link: they answer on a page of its own, with no account and no password, and their "
+    "answer comes back here as a draft for you to read and publish.":
+        "Certains souvenirs ne sont que dans la tête de quelqu'un d'autre. Posez-lui une "
+        "question et envoyez-lui le lien : il ou elle répond sur une page à part, sans compte "
+        "ni mot de passe, et sa réponse revient ici en brouillon, pour que vous la lisiez et "
+        "la publiiez.",
+    "The link works once, for {n} day.": "Le lien fonctionne une fois, pendant {n} jour.",
+    "The link works once, for {n} days.": "Le lien fonctionne une fois, pendant {n} jours.",
+    "This link works once. Your answer is read before it is added to the book.":
+        "Ce lien ne fonctionne qu'une fois. Votre réponse est lue avant d'être ajoutée au livre.",
+    "This question isn't open anymore — it may have been answered already, withdrawn, or left "
+    "too long. Ask whoever sent it to you for a new one.":
+        "Cette question n'est plus ouverte — elle a peut-être déjà reçu une réponse, été "
+        "retirée, ou attendu trop longtemps. Demandez-en une nouvelle à la personne qui vous "
+        "l'a envoyée.",
+    "To {name}": "À {name}",
+    "Waiting": "En attente",
+    "What do you remember about that day?": "Que vous rappelez-vous de ce jour-là ?",
+    "What was I like when I was three?": "Comment étais-je à trois ans ?",
+    "When was it? (optional)": "C'était quand ? (optionnel)",
+    "Who are you asking?": "À qui la posez-vous ?",
+    "Withdrawn": "Retirée",
+    "Write it the way you would tell it. Take your time — nothing is sent until you press the "
+    "button.":
+        "Écrivez-le comme vous le raconteriez. Prenez votre temps — rien n'est envoyé avant "
+        "que vous appuyiez sur le bouton.",
+    "Your answer": "Votre réponse",
+    "Your answer has been sent. It becomes a page of the book once it has been read.":
+        "Votre réponse a été envoyée. Elle deviendra une page du livre une fois lue.",
+    "Your answer is with {name} now. It becomes a page of the book once they have read it.":
+        "Votre réponse est maintenant entre les mains de {name}. Elle deviendra une page du "
+        "livre une fois lue.",
+    "Your question": "Votre question",
+    "e.g. Grandma": "ex. Mamie",
+    "read it, and publish it.": "lisez-la, et publiez-la.",
+    "{name} answered “{question}” —": "{name} a répondu à « {question} » —",
+    # F70: what went wrong, said to whoever caused it.
+    "Write the question you want to ask.": "Écrivez la question que vous voulez poser.",
+    "Say who you are asking.": "Dites à qui vous la posez.",
+    "That page can't be asked about.": "On ne peut pas poser de question sur cette page.",
+    "Write your answer before sending it.": "Écrivez votre réponse avant de l'envoyer.",
+    "This question has already been answered, or was withdrawn.":
+        "Cette question a déjà reçu une réponse, ou a été retirée.",
 }

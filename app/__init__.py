@@ -222,7 +222,7 @@ def create_app(test_config=None):
     from . import auth, i18n, routes_api, storage, timeline, views
 
     # Every page route registers onto the one `pages` blueprint `views.py`
-    # defines, so which of these six files a route's code sits in never
+    # defines, so which of these files a route's code sits in never
     # reaches `url_for("pages.xxx")`. They are imported for that side
     # effect and nothing else — which is why they are imported here rather
     # than from the bottom of one of them, where they used to be: a file
@@ -234,6 +234,7 @@ def create_app(test_config=None):
         routes_groups,
         routes_pages,
         routes_people,
+        routes_questions,
         routes_settings,
         routes_themes,
     )

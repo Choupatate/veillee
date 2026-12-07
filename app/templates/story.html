@@ -45,7 +45,11 @@
     </ul>
     {% endif %}
     {% if session.get('authed') and not story.draft and not story.archived %}
-    <a class="story__answer-link" {% if not answers %}id="story-voices-heading" {% endif %}href="{{ url_for('pages.new_story', answers=story.id) }}">{{ _("Add your memory of this") }} &rsaquo;</a>
+    <p class="story__answer-links">
+      <a class="story__answer-link" {% if not answers %}id="story-voices-heading" {% endif %}href="{{ url_for('pages.new_story', answers=story.id) }}">{{ _("Add your memory of this") }} &rsaquo;</a>
+      {# F70: or ask somebody outside the book for theirs. #}
+      <a class="story__answer-link" href="{{ url_for('pages.questions_page', about=story.id) }}">{{ _("Ask someone for theirs") }} &rsaquo;</a>
+    </p>
     {% endif %}
   </section>
   {% endif %}

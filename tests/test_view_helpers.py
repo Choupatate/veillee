@@ -24,6 +24,7 @@ APP = Path(__file__).resolve().parent.parent / "app"
 PAGE_ROUTE_FILES = (
     "routes_pages.py", "routes_people.py", "routes_accounts.py",
     "routes_groups.py", "routes_settings.py", "routes_themes.py",
+    "routes_questions.py",
 )
 
 

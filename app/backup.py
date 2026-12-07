@@ -35,7 +35,7 @@ from pathlib import Path
 from tempfile import TemporaryFile
 from typing import Optional
 
-from . import claim, groups, settings, storage, themes
+from . import claim, groups, questions, settings, storage, themes
 from .jsonstore import write_json
 from .secret_key import SECRET_KEY_FILENAME
 from .theme_catalog import BY_FILENAME
@@ -60,6 +60,9 @@ CREDENTIAL_FILENAMES = frozenset({
     "invites.json",
     "write_links.json",
     claim.BOOK_PASSWORD_FILENAME,
+    # F70: the token hashes behind question links — and an open question is
+    # live state, which no old zip should reopen.
+    questions.QUESTIONS_FILENAME,
 })
 
 # The session-signing key (F59), which leaves in no zip anyone can take
@@ -85,6 +88,7 @@ NOT_A_STORY = frozenset({
     storage.PEOPLE_DIRNAME,
     themes.USER_THEMES_DIRNAME,
     groups.GROUPS_FILENAME,
+    questions.QUESTIONS_FILENAME,
 })
 
 

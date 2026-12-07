@@ -143,11 +143,60 @@ html, body {
   color: var(--color-text-dim);
 }
 
+.story__answer-links {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
 .story__answer-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   color: var(--color-accent);
+}
+
+/* F70: asking the family a question. */
+.question__from {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-text-dim);
+}
+
+.question__text {
+  margin: 0.5rem 0 0.25rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.question__about,
+.question__hint,
+.questions__about,
+.questions__hint {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--color-text-dim);
+}
+
+.question__answer {
+  min-height: 12rem;
+}
+
+.questions__row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.questions__row-meta {
+  font-size: 0.8125rem;
+  color: var(--color-text-dim);
 }
 
 /* ---------------------------------------------------------------------- */

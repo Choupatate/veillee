@@ -778,6 +778,22 @@ the page it answers lists it under *Remembered too*. It is a page of the
 book, not a comment: it has its own author, its own photos, and its own
 place in the timeline, right after the page it answers.
 
+### Asking the family a question
+
+Some memories are only in someone else's head. *Ask the family a question*
+(at the foot of the timeline, and *Ask someone for theirs* under any page)
+writes a question — "What was I like when I was three?" — and makes a link
+for the person you are asking. They open it on their own phone, with no
+account and no password, see only your question and a place to write, and
+send their answer. It works once.
+
+Their answer comes back as a **draft**, with your question quoted above it,
+and the timeline tells you it has arrived; you read it and publish it. A
+question asked from a page is answered beside that page, dated the same day
+and kept to the same people. Open questions last 90 days and can be
+withdrawn; the links are not kept anywhere they could be recovered from, so
+a lost link is simply asked again.
+
 ### Opening a page at random
 
 "Open a page at random" on the timeline, and "At random" on every story

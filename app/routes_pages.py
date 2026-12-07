@@ -35,7 +35,9 @@ from flask import (
     url_for,
 )
 
-from . import backup, epub, groups, i18n, life_events, people, prompts, settings, storage
+from . import (
+    backup, epub, groups, i18n, life_events, people, prompts, questions, settings, storage,
+)
 
 # By name rather than `from . import timeline`: the timeline *page* route
 # below is `def timeline()`, and its endpoint is `pages.timeline` in a
@@ -108,8 +110,20 @@ def timeline():
         )
         if backup_months is None or backup_months < BACKUP_NUDGE_MONTHS:
             backup_months = None
+    # F70: answers waiting for their asker to read them. With accounts on,
+    # shown to the person who asked (and to nobody else, who did not ask);
+    # always only when the reader may see the draft itself.
+    visible_ids = {s.id for s in all_stories}
+    waiting_answers = [
+        q for q in questions.waiting_drafts(current_app.config["STORIES_DIR"])
+        if q.story_id in visible_ids and (
+            not current_app.config["ACCOUNTS_ENABLED"]
+            or q.asker is None or q.asker == session.get("person_slug")
+        )
+    ]
     return render_template(
         "timeline.html",
+        waiting_answers=waiting_answers,
         years=sorted(years.items()),
         stories=stories,
         authors=authors,

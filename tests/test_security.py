@@ -179,6 +179,7 @@ PUBLIC_GET_ENDPOINTS = {
     "pages.request_account",   # gated by ACCOUNTS_ENABLED + invite code
     "pages.use_write_link",    # bearer token is the credential
     "pages.accept_invite",     # same — bearer token, gated by ACCOUNTS_ENABLED
+    "pages.answer_question",   # F70: bearer token; answers land as a draft
     "static",
 }
 

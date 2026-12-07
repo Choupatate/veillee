@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ _("A question for you") }} — {{ app_title }}{% endblock %}
+{% block body_class %}page-login page-question{% endblock %}
+{% block content %}
+{# F70: the only page the person asked ever sees. Nothing here leads into
+   the rest of the book. #}
+<div class="login question">
+  <p class="question__from">
+    {% if question.asked_by %}{{ _("{name} asks you, for {book}:", name=question.asked_by, book=app_title) }}{% else %}{{ _("A question for you, for {book}:", book=app_title) }}{% endif %}
+  </p>
+  <h1 class="question__text">{{ question.text }}</h1>
+  {% if about %}
+  <p class="question__about">{{ _("About “{title}”, {date}.", title=about.title, date=about.date|longdate) }}</p>
+  {% endif %}
+  <form class="login__form" method="post" action="{{ url_for('pages.answer_question', token=token) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="login__label" for="question-answer">{{ _("Your answer") }}</label>
+    <textarea class="login__input login__textarea question__answer" id="question-answer" name="answer"
+              rows="12" maxlength="20000" required autofocus></textarea>
+    <p class="question__hint">{{ _("Write it the way you would tell it. Take your time — nothing is sent until you press the button.") }}</p>
+
+    <label class="login__label" for="question-title">{{ _("A title (optional)") }}</label>
+    <input class="login__input" type="text" id="question-title" name="title" maxlength="120"
+           placeholder="{{ question.text|truncate(60, True, '…') }}">
+
+    {% if not about %}
+    <label class="login__label" for="question-date">{{ _("When was it? (optional)") }}</label>
+    <input class="login__input" type="date" id="question-date" name="date" max="{{ today.isoformat() }}">
+    {% endif %}
+
+    <button class="btn btn--primary login__submit" type="submit">{{ _("Send my answer") }}</button>
+  </form>
+  <p class="question__hint">{{ _("This link works once. Your answer is read before it is added to the book.") }}</p>
+</div>
+{% endblock %}
