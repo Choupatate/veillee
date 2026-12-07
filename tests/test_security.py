@@ -185,6 +185,7 @@ PUBLIC_GET_ENDPOINTS = {
 
 _SAMPLE_ARGS = {
     "story_id": "2026-01-01-somestory",
+    "year": 2025,
     "slug": "someone",
     "person_slug": "someone",
     "filename": "photo-001.jpg",
