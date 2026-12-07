@@ -180,6 +180,10 @@ complete rather than merely intended to be.
   question to someone outside the book — no account, no password, accounts
   on or off — and their answer comes back as a draft page for the asker to
   read and publish, beside the page it was about if it was about one
+- **F71** — Catching up from a pile of photos: pick a holiday's worth of
+  photos at once, they sort themselves into days by the date each was
+  taken, and every day becomes a draft instant with its first photo as the
+  cover
 
 # Feature spec — F1: Authors ("two voices, one book")
 
@@ -9639,3 +9643,65 @@ page it was about and a place to write (screenshot at 390px); answering
 thanked her in French and the link then said it was no longer open; back
 in the first browser, the timeline said *Mamie answered …* and its link
 opened the draft in the editor.
+
+## F71. Catching up from a pile of photos
+
+### The problem
+
+The commonest reason a book goes quiet is not that nothing happened but
+that it all happened at once: a fortnight away, two hundred photos, and
+the instant form (F43) takes them one page at a time. By the time a parent
+sits down to it, it is a chore, so it does not get done, and F30's nudge
+says "nothing new in three months" about the three busiest months of the
+year.
+
+### What it does
+
+`/catch-up` (linked from the instant form as *Many photos? Catch up in one
+go*, and from F30's quiet-spell nudge as *Or catch up from your photos*)
+takes up to 60 photos in one pick. Each photo's own date is read in the
+browser with F66's `PhotoDate.readTakenDate`, the photos are grouped by day,
+oldest first, and each day is drawn as a card: its date (editable), its
+thumbnails, and an optional line. *Save as drafts* then makes one draft
+instant per day.
+
+A day's draft is: its first photo as the **cover** (what the timeline shows
+for an instant), the line as its text and title, then every other photo of
+the day, in the order picked. With no line the server names it as it names
+any untitled instant. Nothing is published — the drafts wait in Drafts, to
+be read, trimmed and published when the parent has a minute, which is the
+same promise F57's share target makes and for the same reason: a batch
+tool that published would put sixty photos in front of the family before
+anyone had looked at them.
+
+### Decisions
+
+- **No new endpoint.** `catchup.js` makes the same three calls the instant
+  form does — `POST /api/stories` (kind `instant`, `draft: true`), one
+  `POST …/images` per photo, then `PUT` with the cover and the text — so
+  every validation, re-encoding and audience rule those already enforce
+  applies unchanged. `tests/test_catchup.py` replays them call for call.
+- **One day at a time, resumable.** Days are saved in sequence; a day
+  remembers the draft it created and the photos already up, so trying
+  again after a dropped connection finishes that day instead of starting a
+  second draft of it. A `beforeunload` guard is held while saving.
+- **A refused photo is left out, not fatal.** If the server answered and
+  refused a file (a corrupt JPEG, an unreadable format) that photo is
+  skipped and counted in the final message; if there was no answer at all,
+  the day stops and the page says which day to try again from. The status
+  code riding on the error is what tells the two apart.
+- **Undated photos go to today, and the day says so.** A screenshot or a
+  photo sent through a messaging app has no EXIF date; it joins today's
+  card, which carries a note asking the parent to change the date if that
+  is wrong, rather than being guessed into a neighbouring day.
+- **60 at a time.** More than that in one page is a phone running out of
+  memory half-way. Picking more takes the first 60 and says how many are
+  left for the next go.
+- **HEIC.** A browser cannot draw one, so its tile shows the filename; the
+  server converts it on upload as it does everywhere else.
+- **Who wrote it.** With narrators configured, the author chips (F1) are
+  shown once for the whole batch.
+
+The pure part — grouping, the 60 cap, what a day's draft says — is
+`app/static/js/catchup-logic.js`, tested under Node in
+`tests/js/catchup_logic_test.mjs`.

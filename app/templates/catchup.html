@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% import "_macros.html" as macros %}
+{% block title %}{{ _("Catch up from your photos") }} — {{ app_title }}{% endblock %}
+{% block body_class %}page-instant page-catchup{% endblock %}
+{% block content %}
+{# F71: pick a pile of photos, get one draft instant per day they were
+   taken. The words catchup.js needs are carried as data attributes so they
+   are translated here, with everything else. #}
+<div class="catchup" id="catchup"
+     data-today="{{ today.isoformat() }}"
+     data-reading="{{ _('Reading the photos…') }}"
+     data-too-many="{{ _('Only the first {n} photos are here — pick the rest next time.') }}"
+     data-undated="{{ _('Some of these photos do not say when they were taken. Change the date if it was not today.') }}"
+     data-line="{{ _('One line about this day (optional)') }}"
+     data-day-label="{{ _('Day') }}"
+     data-saving="{{ _('Saving day {i} of {n}…') }}"
+     data-done-one="{{ _('Done: one draft is waiting in Drafts.') }}"
+     data-done-many="{{ _('Done: {n} drafts are waiting in Drafts.') }}"
+     data-failed="{{ _('Could not save {date}. The days before it are saved — try again for the rest.') }}"
+     data-skipped-one="{{ _('One photo could not be read and was left out.') }}"
+     data-skipped="{{ _('{n} photos could not be read and were left out.') }}">
+  <h1 class="catchup__title">{{ _("Catch up from your photos") }}</h1>
+  <p class="catchup__hint">
+    {{ _("Pick the photos from a holiday, a month, a season. They are sorted by the day each was taken, and every day becomes a draft — add a line now or later, and publish them from Drafts when you are ready.") }}
+  </p>
+  <label class="btn btn--primary catchup__pick" for="catchup-files">
+    <img class="btn-icon" src="{{ theme_img('icon-instant.png') }}" alt="" width="20" height="20">{{ _("Choose photos") }}
+    <input type="file" id="catchup-files" class="instant__file" accept="image/*" multiple>
+  </label>
+  <p class="catchup__status" id="catchup-status" role="status" hidden></p>
+  <ol class="catchup__days" id="catchup-days"></ol>
+  {% if authors and not config.ACCOUNTS_ENABLED %}
+  <div class="catchup__authors" id="catchup-authors-row" hidden>
+    {{ macros.author_chip_row(authors) }}
+  </div>
+  {% endif %}
+  <div class="instant__save-row" id="catchup-save-row" hidden>
+    <button type="button" id="catchup-save" class="btn btn--primary instant__save">
+      <img class="btn-icon" src="{{ theme_img('icon-save.png') }}" alt="" width="20" height="20">{{ _("Save as drafts") }}
+    </button>
+    <img class="lasso-spinner" id="catchup-spinner" src="{{ theme_img('lasso-ring.png') }}"
+         alt="" width="40" height="40" hidden>
+  </div>
+  <p class="catchup__done" id="catchup-done" hidden>
+    <span class="catchup__done-text"></span>
+    <a href="{{ url_for('pages.drafts') }}">{{ _("Open the drafts") }} &rsaquo;</a>
+  </p>
+</div>
+<template id="catchup-day">
+  <li class="catchup__day">
+    <input type="date" class="catchup__date" max="{{ today.isoformat() }}" required>
+    <p class="catchup__undated" hidden></p>
+    <div class="catchup__thumbs"></div>
+    <input type="text" class="catchup__line instant__line" maxlength="200">
+  </li>
+</template>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/fetch-json.js') }}"></script>
+<script src="{{ url_for('static', filename='js/author-chips.js') }}"></script>
+<script src="{{ url_for('static', filename='js/photo-date.js') }}"></script>
+<script src="{{ url_for('static', filename='js/catchup-logic.js') }}"></script>
+<script src="{{ url_for('static', filename='js/catchup.js') }}"></script>
+{% endblock %}

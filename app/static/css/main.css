@@ -199,6 +199,102 @@ html, body {
   color: var(--color-text-dim);
 }
 
+/* F71: catching up from a pile of photos. */
+.catchup {
+  max-width: 40rem;
+  margin: 1.5rem auto;
+  padding: 0 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.catchup__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+}
+
+.catchup__hint,
+.catchup__status,
+.catchup__undated,
+.catchup__done {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-text-dim);
+}
+
+.catchup__status--error {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.catchup__pick {
+  align-self: flex-start;
+  position: relative;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.catchup__days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.catchup__day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-bg-raised);
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+
+.catchup__date {
+  align-self: flex-start;
+}
+
+.catchup__thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.4rem;
+}
+
+.catchup__thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.3rem;
+  display: block;
+}
+
+.catchup__thumb--name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: var(--color-bg);
+  color: var(--color-text-dim);
+}
+
+.catchup__done a {
+  margin-left: 0.4rem;
+}
+
+.catchup [hidden] {
+  display: none;
+}
+
 /* ---------------------------------------------------------------------- */
 /* F17: hand-drawn visual identity ("le style du ranch")                   */
 /*                                                                          */

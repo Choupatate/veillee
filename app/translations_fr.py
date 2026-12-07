@@ -1170,4 +1170,36 @@ TRANSLATIONS_FR = {
     "Write your answer before sending it.": "Écrivez votre réponse avant de l'envoyer.",
     "This question has already been answered, or was withdrawn.":
         "Cette question a déjà reçu une réponse, ou a été retirée.",
+    # F71: catching up from a pile of photos.
+    "Catch up from your photos": "Rattraper avec vos photos",
+    "Reading the photos…": "Lecture des photos…",
+    "Only the first {n} photos are here — pick the rest next time.":
+        "Seules les {n} premières photos sont là — choisissez les autres la prochaine fois.",
+    "Some of these photos do not say when they were taken. Change the date if it was not today.":
+        "Certaines de ces photos ne disent pas quand elles ont été prises. Changez la date si "
+        "ce n'était pas aujourd'hui.",
+    "One line about this day (optional)": "Une ligne sur ce jour (optionnel)",
+    "Day": "Jour",
+    "Saving day {i} of {n}…": "Enregistrement du jour {i} sur {n}…",
+    "Done: one draft is waiting in Drafts.": "C'est fait : un brouillon attend dans les Brouillons.",
+    "Done: {n} drafts are waiting in Drafts.": "C'est fait : {n} brouillons attendent dans les Brouillons.",
+    "Could not save {date}. The days before it are saved — try again for the rest.":
+        "Impossible d'enregistrer le {date}. Les jours d'avant sont enregistrés — réessayez pour "
+        "le reste.",
+    "One photo could not be read and was left out.":
+        "Une photo n'a pas pu être lue et a été laissée de côté.",
+    "{n} photos could not be read and were left out.":
+        "{n} photos n'ont pas pu être lues et ont été laissées de côté.",
+    "Pick the photos from a holiday, a month, a season. They are sorted by the day each was "
+    "taken, and every day becomes a draft — add a line now or later, and publish them from "
+    "Drafts when you are ready.":
+        "Choisissez les photos d'un voyage, d'un mois, d'une saison. Elles sont rangées par jour "
+        "de prise de vue, et chaque jour devient un brouillon — ajoutez une ligne maintenant ou "
+        "plus tard, et publiez-les depuis les Brouillons quand vous êtes prêt·e.",
+    "Choose photos": "Choisir des photos",
+    "Save as drafts": "Enregistrer en brouillons",
+    "Open the drafts": "Ouvrir les brouillons",
+    "Many photos? Catch up in one go": "Beaucoup de photos ? Tout rattraper d'un coup",
+    "Or": "Ou",
+    "catch up from your photos.": "rattrapez avec vos photos.",
 }

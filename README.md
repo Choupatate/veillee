@@ -440,6 +440,17 @@ that date") and changes nothing unless you say so. Only the date is read:
 photos are re-encoded when they are saved, as they always have been, so the
 camera details and location in the original never reach the book.
 
+### Catching up from a pile of photos
+
+Back from a holiday with a camera roll nobody has sorted? *Catch up from
+your photos* (under the Instant form, and in the timeline's "nothing new
+lately" nudge) takes up to 60 photos at once. They sort themselves into
+days by the date each photo was taken; you can fix a day's date and add a
+line to it, then *Save as drafts* makes one instant per day — the first
+photo as its cover, the rest under your line. Nothing is published: the
+drafts wait in Drafts for you to read, trim and publish. Photos that do not
+say when they were taken land on today's card, which tells you so.
+
 ### Taking a photo in the app
 
 Anywhere you can add a photo — the Instant form, the story editor's

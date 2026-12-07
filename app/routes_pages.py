@@ -795,6 +795,17 @@ def new_instant():
     )
 
 
+@bp.route("/catch-up")
+@login_required
+def catch_up():
+    """F71: many photos at once, one draft instant per day they were taken.
+    The page only draws the form; catchup.js does the work through the same
+    API the instant form uses, so there is nothing new on the server to
+    trust or to keep in step."""
+    authors = settings.book("AUTHORS") or []
+    return render_template("catchup.html", today=date.today(), authors=authors)
+
+
 @bp.route("/edit/<story_id>")
 @login_required
 def edit_story(story_id):

@@ -69,6 +69,8 @@
 <p class="timeline__nudge">
   {{ _n("Nothing new in {n} month —", "Nothing new in {n} months —", quiet_months) }}
   <a href="{{ url_for('pages.new_story') }}">{{ _("a little story?") }}</a>
+  {# F71: a quiet spell is usually a camera roll nobody has sorted. #}
+  {{ _("Or") }} <a href="{{ url_for('pages.catch_up') }}">{{ _("catch up from your photos.") }}</a>
 </p>
 {% endif %}
 {% if backup_months %}
