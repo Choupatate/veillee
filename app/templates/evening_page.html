@@ -1,0 +1,47 @@
+{% extends "_evening_base.html" %}
+{% import "_macros.html" as macros %}
+{# F64: one story of an evening, for reading aloud. The story's own header,
+   photos and body come from the partial the story page and the book use
+   (F10), so a page reads the same wherever it is opened; the furniture
+   around it is the evening's — where we are in it, and the way on. #}
+{% set evening_kind = "page" %}
+{% set prev_url = url_for('pages.evening_page', n=n - 1, **link_args) if n > 1 else url_for('pages.evening', **link_args) %}
+{% set next_url = url_for('pages.evening_page', n=n + 1, **link_args) %}
+{% block title %}{{ story.title }} — {{ app_title }}{% endblock %}
+{% block head %}
+<link rel="prev" href="{{ prev_url }}">
+<link rel="next" href="{{ next_url }}">
+{% endblock %}
+{% block evening_where %}
+{{ _("Page {n} of {total}", n=n, total=total) }}{% if reason[0] %} &middot; {{ macros.evening_reason(story, reason) }}{% endif %}
+{% endblock %}
+{% block evening %}
+<article class="story evening__story">
+  {% include "_story_article.html" %}
+  {% if memos %}
+  <section class="story__listen" aria-labelledby="evening-listen-heading">
+    <h2 class="story__listen-heading" id="evening-listen-heading">{{ _("Listen") }}</h2>
+    {% for memo in memos %}
+    <div class="story__memo">
+      <audio controls preload="none" src="{{ url_for('pages.story_media', story_id=story.id, filename=memo.filename) }}"></audio>
+      {% if memo.transcript %}
+      <details class="story__transcript">
+        <summary>{{ _("Transcript") }}</summary>
+        {% for paragraph in memo.transcript.split('\n\n') %}
+        {% if paragraph.strip() %}
+        <p>{{ paragraph.strip() }}</p>
+        {% endif %}
+        {% endfor %}
+      </details>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+  <nav class="evening__turns" aria-label="{{ _('Turning the pages') }}">
+    <a class="btn evening__turn evening__turn--prev" href="{{ prev_url }}" data-evening-turn="prev">&lsaquo; {{ _("Previous page") if n > 1 else _("Tonight's pages") }}</a>
+    <a class="btn btn--primary evening__turn evening__turn--next" href="{{ next_url }}" data-evening-turn="next">{{ _("Next page") if n < total else _("Close the book") }} &rsaquo;</a>
+  </nav>
+  <p class="evening__aside"><a href="{{ url_for('pages.timeline') }}">&lsaquo; {{ _("Timeline") }}</a></p>
+</article>
+{% endblock %}

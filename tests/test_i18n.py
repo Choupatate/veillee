@@ -275,7 +275,7 @@ def test_language_switch_is_post_only(client):
     assert client.get("/language/fr").status_code == 405
 
 
-@pytest.mark.parametrize("path", ["/", "/new", "/people", "/help", "/book"])
+@pytest.mark.parametrize("path", ["/", "/new", "/people", "/help", "/book", "/evening"])
 def test_pages_render_in_french_without_error(auth_client, path):
     auth_client.post("/language/fr", data={"next": "/"})
     resp = auth_client.get(path)

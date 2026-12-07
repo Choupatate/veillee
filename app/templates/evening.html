@@ -1,0 +1,48 @@
+{% extends "_evening_base.html" %}
+{% import "_macros.html" as macros %}
+{# F64: the opening card of an evening — tonight's pages, listed — or, for a
+   book with nothing readable in it yet, a kind word instead. #}
+{% set evening_kind = "opening" if pages else "empty" %}
+{% block title %}{{ _("Tonight, by the fire") }} — {{ app_title }}{% endblock %}
+{% block head %}
+{% if pages %}<link rel="next" href="{{ url_for('pages.evening_page', n=1, **link_args) }}">{% endif %}
+{% endblock %}
+{% block evening_where %}{{ day|longdate }}{% endblock %}
+{% block evening %}
+{% if not pages %}
+<div class="empty-state evening__empty">
+  <img class="illo empty-state__illo" src="{{ theme_img('empty-chest.jpg') }}"
+       alt="" decoding="async" width="653" height="729">
+  <h1 class="empty-state__heading">{{ _("Nothing to read together yet") }}</h1>
+  <p class="empty-state__hint">{{ _("Once the book has a story or two, this is where an evening begins.") }}</p>
+  <a class="btn btn--primary" href="{{ url_for('pages.timeline') }}">&lsaquo; {{ _("Back to the timeline") }}</a>
+</div>
+{% else %}
+<section class="evening__card" aria-labelledby="evening-heading">
+  <img class="illo illo--page evening__illo" src="{{ theme_img('login-campfire.jpg') }}"
+       alt="" decoding="async" width="856" height="735">
+  <h1 class="evening__heading" id="evening-heading">{{ _("Tonight, by the fire") }}</h1>
+  <p class="evening__lead">
+    {{ _n("{n} page for tonight.", "{n} pages for tonight.", pages|length) }}
+    {{ _("Gather round: one reads aloud, the others listen.") }}
+  </p>
+  <ol class="evening__contents">
+    {% for p in pages %}
+    <li>
+      <a class="evening__entry-title" href="{{ url_for('pages.evening_page', n=p.n, **link_args) }}" data-evening-link>{{ p.story.title }}</a>
+      <span class="evening__entry-why">{{ macros.evening_reason(p.story, p.reason) }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  <a class="btn btn--primary evening__begin" href="{{ url_for('pages.evening_page', n=1, **link_args) }}"
+     data-evening-turn="next">{{ _("Open the book") }} &rsaquo;</a>
+  <p class="evening__aside">
+    {% if another %}
+    <a href="{{ url_for('pages.evening', **another) }}" data-evening-link>{{ _("Another evening") }}</a>
+    &middot;
+    {% endif %}
+    <a href="{{ url_for('pages.timeline') }}">{{ _("Back to the timeline") }}</a>
+  </p>
+</section>
+{% endif %}
+{% endblock %}

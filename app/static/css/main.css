@@ -1048,6 +1048,23 @@ mark {
   color: var(--color-text);
 }
 
+/* F64: the invitation under the day's memories is a way on, not one more
+   memory, so it goes without the card. */
+.timeline__onthisday-evening {
+  padding-top: 0;
+  padding-bottom: 0;
+  border-left-color: transparent;
+  background: none;
+  text-align: right;
+}
+
+.timeline__onthisday-evening a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent);
+}
+
 .timeline__nudge {
   max-width: 40rem;
   margin: 1.25rem auto 0;
@@ -1882,13 +1899,16 @@ img.people__portrait {
 /* Story page — the book page                                              */
 /* ---------------------------------------------------------------------- */
 
-.page-story .site-nav {
+.page-story .site-nav,
+.page-evening .site-nav {
   opacity: 0.35;
   transition: opacity 0.2s ease;
 }
 
 .page-story .site-nav:hover,
-.page-story .site-nav:focus-within {
+.page-story .site-nav:focus-within,
+.page-evening .site-nav:hover,
+.page-evening .site-nav:focus-within {
   opacity: 1;
 }
 
@@ -3779,6 +3799,7 @@ img.family-chip__thumb {
 /* ---------------------------------------------------------------------- */
 
 :root[data-theme="manuscript"] .story,
+:root[data-theme="manuscript"] .evening__card,
 :root[data-theme="manuscript"] .timeline,
 :root[data-theme="manuscript"] .editor,
 :root[data-theme="manuscript"] .login {
@@ -4640,6 +4661,224 @@ img.family-chip__thumb {
   line-height: 1.6;
   margin: 0;
   padding-left: 1.2rem;
+}
+
+/* ---------------------------------------------------------------------- */
+/* An evening (F64) — the book read together, one story to a screen        */
+/* ---------------------------------------------------------------------- */
+/* Set for a tablet passed round the sofa or a screen across the room     */
+/* rather than a phone held at reading distance: larger type than the     */
+/* story page, photos as big as the screen allows, and the way on a big   */
+/* button rather than a footer link. Colours come from the theme          */
+/* variables only, so every pack and scheme dresses it.                   */
+
+.evening {
+  /* A quick second tap on the edge of the page turns it again; it must
+     not zoom the page instead. */
+  touch-action: manipulation;
+}
+
+/* The swap target evening.js focuses after turning a page in full screen,
+   so a screen reader starts again at the top. A container, not a control:
+   no ring. */
+.evening:focus {
+  outline: none;
+}
+
+.evening__bar {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-text-dim);
+}
+
+.evening__where {
+  margin: 0;
+}
+
+.evening__fullscreen {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-text-dim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.evening__fullscreen:hover,
+.evening__fullscreen:focus-visible {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}
+
+/* --- the opening card and the closing one -------------------------------- */
+
+.evening__card {
+  max-width: 36rem;
+  margin: 1rem auto 3rem;
+  padding: 1.5rem 1.25rem 2rem;
+  text-align: center;
+}
+
+.evening__heading {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+  line-height: 1.15;
+  margin: 0 0 0.75rem;
+}
+
+.evening__lead {
+  font-family: var(--font-serif);
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
+  line-height: 1.5;
+  color: var(--color-text-dim);
+  margin: 0 0 1.75rem;
+}
+
+.evening__contents {
+  list-style: none;
+  margin: 0 0 2rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.evening__contents li {
+  padding: 0.6rem 0.85rem;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-bg-raised);
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+
+.evening__entry-title {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.evening__entry-title:hover,
+.evening__entry-title:focus-visible {
+  text-decoration: underline;
+}
+
+.evening__entry-why {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--color-text-dim);
+}
+
+.evening__begin {
+  min-height: 52px;
+  padding: 0 1.5rem;
+  font-size: 1.0625rem;
+}
+
+.evening__aside {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-text-dim);
+}
+
+.evening__aside a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text-dim);
+}
+
+/* --- one story to a page --------------------------------------------------- */
+
+.evening__story {
+  max-width: 46rem;
+  padding-bottom: 2rem;
+}
+
+.evening__story .story__date {
+  font-size: 0.9375rem;
+}
+
+.evening__story .story__title {
+  font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+}
+
+.evening__story .story__body {
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.625rem);
+  line-height: 1.65;
+}
+
+/* The author's colour reaches the story page through an inline style
+   attribute; an evening sets none, so rather than a dot in the wrong
+   colour there is just the name. */
+.evening__story .story__author-dot {
+  display: none;
+}
+
+/* A photo shown to a room is shown whole and as large as the screen
+   allows: no wider than the window, no taller than most of it, and wider
+   than the text column when the screen has the room. Natural size is the
+   ceiling, so a small photo is never blown up. Centred by margin and
+   transform because it may be wider than the column it sits in. There is
+   no lightbox here (the photo already fills the screen), so no zoom
+   cursor either. */
+.evening__story .story__cover,
+.evening__story .story__body figure img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(60rem, 100vw - 2.5rem);
+  max-height: 85vh;
+  margin-left: 50%;
+  transform: translateX(-50%);
+  cursor: auto;
+}
+
+/* Except on manuscript, where the story is a sheet of paper on a desk and
+   a photo wider than the sheet would hang off both its edges: there the
+   photo stays on the page. */
+:root[data-theme="manuscript"] .evening__story .story__cover,
+:root[data-theme="manuscript"] .evening__story .story__body figure img {
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  transform: none;
+}
+
+.evening__story .story__body img {
+  max-height: 85vh;
+  cursor: auto;
+}
+
+.evening__turns {
+  display: flex;
+  gap: 0.75rem;
+  margin: 3rem 0 0;
+}
+
+.evening__turn {
+  flex: 1 1 0;
+  min-height: 52px;
+  padding: 0.5rem 1rem;
+  font-size: 1.0625rem;
+  white-space: normal;
+  text-align: center;
 }
 
 /* ---------------------------------------------------------------------- */

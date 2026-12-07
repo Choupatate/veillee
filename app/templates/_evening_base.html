@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{# F64: the frame every page of an evening shares — the opening card, one
+   story to a page, the closing card. A child template sets `evening_kind`
+   ("opening", "page", "goodnight" or "empty") before its blocks.
+
+   `data-evening` marks the part evening.js may swap for the next page's
+   while the reader is in full screen: a navigation would leave full screen,
+   so in that one case the page is fetched and replaced rather than
+   followed. Everything inside it therefore has to make sense on its own —
+   the bar, the story, the links that turn the page. #}
+{% block body_class %}page-evening{% endblock %}
+{% block content %}
+<div class="evening evening--{{ evening_kind }}" data-evening data-evening-kind="{{ evening_kind }}" tabindex="-1">
+  {% if evening_kind != "empty" %}
+  <div class="evening__bar">
+    <p class="evening__where">{% block evening_where %}{% endblock %}</p>
+    {# Shown by evening.js only where the Fullscreen API exists, which is
+       not the case on an iPhone. #}
+    <button type="button" class="evening__fullscreen" data-evening-fullscreen hidden>{{ _("Full screen") }}</button>
+  </div>
+  {% endif %}
+  {% block evening %}{% endblock %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/wake-lock.js') }}"></script>
+<script src="{{ url_for('static', filename='js/evening-logic.js') }}"></script>
+<script src="{{ url_for('static', filename='js/evening.js') }}"></script>
+{% endblock %}

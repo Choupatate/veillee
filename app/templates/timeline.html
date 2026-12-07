@@ -22,6 +22,14 @@
     <a href="{{ url_for('pages.story', story_id=m.id) }}">{{ m.title }}</a>
   </p>
   {% endfor %}
+  {# F64: the day's memories are the heart of tonight's evening, so the
+     invitation sits beside them as well as in the footer. Instants alone
+     never make an evening, which only reads stories. #}
+  {% if on_this_day|selectattr("kind", "equalto", "story")|list %}
+  <p class="timeline__onthisday-item timeline__onthisday-evening">
+    <a href="{{ url_for('pages.evening') }}">{{ _("Read together tonight") }} &rsaquo;</a>
+  </p>
+  {% endif %}
   {% for p in birthdays_today %}
   {% set age = today.year - p.born.year %}
   <p class="timeline__onthisday-item">
@@ -152,6 +160,8 @@
   <a href="{{ url_for('pages.growth') }}">{{ _("Growing up") }}</a>
   &middot;
   {% endif %}
+  <a href="{{ url_for('pages.evening') }}">{{ _("Read together tonight") }}</a>
+  &middot;
   <a href="{{ url_for('pages.random_page') }}">{{ _("Open a page at random") }}</a>
   &middot;
   <a href="{{ url_for('pages.book') }}">{{ _("Read as a book") }}</a>

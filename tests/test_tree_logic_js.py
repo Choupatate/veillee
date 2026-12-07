@@ -9,9 +9,10 @@ autosave (app/static/js/draft-logic.js), the editor's image-link conversion
 (app/static/js/media-links.js), and the voice recorder's clock and
 interruption policy (app/static/js/recorder-logic.js), the screen wake
 lock it holds (app/static/js/wake-lock.js), the theme menu's scheme
-cycle and press rules (app/static/js/theme-logic.js), and the theme
-editor's preview colour maths (app/static/js/palette-logic.js) as part of
-the bare `pytest` run.
+cycle and press rules (app/static/js/theme-logic.js), the theme
+editor's preview colour maths (app/static/js/palette-logic.js), and an
+evening's page-turn and keep-awake rules (app/static/js/evening-logic.js)
+as part of the bare `pytest` run.
 Skipped, not failed, when node isn't on PATH — the app has no Node
 dependency and never should; this just piggybacks on it being present
 in CI."""
@@ -149,6 +150,15 @@ def test_crop_logic_pure_functions():
 def test_draft_logic_pure_functions():
     result = subprocess.run(
         [NODE, "tests/js/draft_logic_test.mjs"],
+        cwd=REPO_ROOT, capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.skipif(NODE is None, reason="node not available on PATH")
+def test_evening_logic_pure_functions():
+    result = subprocess.run(
+        [NODE, "tests/js/evening_logic_test.mjs"],
         cwd=REPO_ROOT, capture_output=True, text=True, timeout=30,
     )
     assert result.returncode == 0, result.stdout + result.stderr
