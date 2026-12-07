@@ -728,6 +728,15 @@ you never got to save at all) shows a small banner offering to restore it.
 This never touches the server or other devices — it's purely a per-browser
 safety net for the gap between typing and clicking Save.
 
+### Turning the page
+
+Every story page ends with links to the one before and the one after it.
+On a keyboard, the left and right arrows follow them; on a phone, swipe
+left for the next page and right for the one before, as in any book app.
+A scroll that drifts sideways, a swipe that starts at the very edge of the
+screen (that one is the phone's own Back), and a finger on a photo that has
+been opened big all stay what they were.
+
 ### Opening a page at random
 
 "Open a page at random" on the timeline, and "At random" on every story

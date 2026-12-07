@@ -96,3 +96,13 @@ def test_story_js_only_loaded_on_story_page(auth_client, stories_dir):
 
     resp = auth_client.get("/")
     assert b"js/story.js" not in resp.data
+
+
+def test_story_page_loads_swipe_logic_before_story_js(auth_client, stories_dir):
+    """F65: story.js reads window.SwipeLogic when it runs, so the logic
+    module has to be on the page first."""
+    story_id = storage.create_story(stories_dir, "A story", date(2026, 1, 1), "")
+
+    html = auth_client.get(f"/story/{story_id}").data.decode()
+    assert "js/swipe-logic.js" in html
+    assert html.index("js/swipe-logic.js") < html.index("js/story.js")

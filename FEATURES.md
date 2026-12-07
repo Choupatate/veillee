@@ -159,6 +159,9 @@ complete rather than merely intended to be.
 - **F64** — An evening: the book read aloud together, one story to a
   screen — this day in earlier years, a letter just opened, a few more at
   random — and the same evening on every screen that opens it that day
+- **F65** — Swiping between pages: on a phone, a sideways flick on a
+  story page follows its previous or next link, with the edge of the
+  screen left to the phone's own Back
 
 # Feature spec — F1: Authors ("two voices, one book")
 
@@ -9094,3 +9097,66 @@ and a Back stayed in the same document and in full screen; with scripting
 off, the plain links were there; and not one console error or CSP report
 on any of it. Light, dark and manuscript were each looked at, and
 manuscript is where the overhanging photo above was found.
+
+## F65. Swiping between pages
+
+A story page has always had its previous and next links in the footer, and
+the arrow keys have followed them since F2. On a phone — where most of the
+reading happens, per CLAUDE.md — the only way on was to scroll to the
+bottom of a long story and find a link. Every book and photo app a reader
+has ever held turns its page with a sideways flick, so now this one does.
+
+### Design
+
+- **Left goes on, right goes back.** The finger moves left, the next page
+  arrives from the right, as in a paper book and every reading app.
+- **It only follows the links already on the page.** A swipe on the first
+  page with no "previous" does nothing. Which page comes next is still the
+  server's answer, and with scripting off the links are still there.
+- **The decision is pure and tested** (`app/static/js/swipe-logic.js`,
+  UMD, `SwipeLogic.swipeAction`), and `story.js` only measures the gesture.
+  A swipe is:
+  - a **finger** — not a mouse drag, which is a selection, nor a pen;
+  - **far enough**: a quarter of the screen's width, never less than 60px,
+    so a thumb settling on the glass turns nothing;
+  - **sideways**: at least twice as wide as it is tall. Reading a story is
+    scrolling it, and a scroll that wanders must stay a scroll;
+  - **quick**: under 800ms. A finger resting on a photo and then sliding
+    off is somebody looking;
+  - **not from the edge**: the outer 24px on each side belong to iOS's and
+    Android's own Back gesture, and turning the page as well would move
+    the reader twice.
+- **Left alone:** a gesture that starts on a link, button, player, field or
+  `summary` (the transcript toggle); one inside anything that scrolls
+  sideways (a wide table), which pans it; one that ends with text
+  selected; one with a second finger (a pinch); anything while the page is
+  pinch-zoomed, where a sideways drag pans the zoomed page; and anything
+  while the F7 lightbox is open.
+- **Touch events, not pointer events.** The browser cancels a pointer as
+  soon as it decides the gesture is a scroll, which is precisely the
+  slightly-diagonal swipe that needs measuring. The listeners are passive:
+  nothing here ever stops a scroll.
+- **No drag animation.** The page does not follow the finger. F55's view
+  transition already makes the navigation a page turn, and a half-dragged
+  page that springs back is a second, competing piece of motion.
+
+### Scope cuts
+
+Only the story page. An evening (F64) already turns on a tap in the outer
+thirds, which suits a phone held out to a sofa, and the book view (F10) is
+one long scroll with nothing to turn to.
+
+### Tests
+
+`tests/js/swipe_logic_test.mjs`, 9 checks through the usual wrapper in
+`test_tree_logic_js.py`: both directions, fingers only, the distance at its
+quarter-width threshold and its 60px floor, the two-to-one ratio at its
+boundary, the 800ms limit, both edge gutters, each of the four flags that
+hand the gesture back, and garbage in. `test_reading_order.py` checks the
+logic is loaded before `story.js`.
+
+Verified in headless Chromium as an iPhone 13, with real touch events
+over the DevTools protocol: a leftward flick went to the next story, a
+rightward one came back, a vertical scroll and a swipe from the left edge
+both stayed put, and no console errors.
+

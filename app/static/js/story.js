@@ -92,4 +92,78 @@
       window.location.href = nextLink.href;
     }
   });
+
+  // F65: a sideways swipe turns the page, the way the arrow keys above do.
+  // Whether a gesture is a swipe is SwipeLogic's call (swipe-logic.js);
+  // this only measures it. Touch events rather than pointer events on
+  // purpose: the browser cancels a pointer the moment it starts scrolling,
+  // and a swipe that drifted a little is exactly the case to measure.
+  var Swipe = window.SwipeLogic;
+  var CONTROLS = "a, button, audio, video, input, textarea, select, summary, label, [contenteditable]";
+  var touchStart = null;
+
+  function scrollsSideways(el) {
+    for (var node = el; node && node !== document.body; node = node.parentElement) {
+      if (node.scrollWidth > node.clientWidth + 1) {
+        var overflow = window.getComputedStyle(node).overflowX;
+        if (overflow === "auto" || overflow === "scroll") return true;
+      }
+    }
+    return false;
+  }
+
+  function pinchZoomed() {
+    return !!(window.visualViewport && window.visualViewport.scale > 1.01);
+  }
+
+  if (Swipe && (prevLink || nextLink)) {
+    document.addEventListener("touchstart", function (event) {
+      if (event.touches.length !== 1 || pinchZoomed()) {
+        touchStart = null;
+        return;
+      }
+      var t = event.touches[0];
+      var target = event.target instanceof Element ? event.target : null;
+      touchStart = {
+        x: t.clientX,
+        y: t.clientY,
+        at: Date.now(),
+        onControl: !!(target && target.closest(CONTROLS)),
+        inScroller: !!(target && scrollsSideways(target)),
+      };
+    }, { passive: true });
+
+    document.addEventListener("touchmove", function (event) {
+      // A second finger makes it a pinch, never a page turn.
+      if (event.touches.length > 1) touchStart = null;
+    }, { passive: true });
+
+    document.addEventListener("touchcancel", function () {
+      touchStart = null;
+    }, { passive: true });
+
+    document.addEventListener("touchend", function (event) {
+      var start = touchStart;
+      touchStart = null;
+      if (!start || event.touches.length > 0) return;
+      var t = event.changedTouches[0];
+      if (!t) return;
+      var selection = window.getSelection ? String(window.getSelection()) : "";
+      var action = Swipe.swipeAction({
+        pointerType: "touch",
+        startX: start.x,
+        startY: start.y,
+        endX: t.clientX,
+        endY: t.clientY,
+        duration: Date.now() - start.at,
+        width: window.innerWidth,
+        onControl: start.onControl,
+        inScroller: start.inScroller,
+        hasSelection: selection.length > 0,
+        blocked: !!overlay || pinchZoomed(),
+      });
+      var link = action === "next" ? nextLink : action === "prev" ? prevLink : null;
+      if (link) window.location.href = link.href;
+    }, { passive: true });
+  }
 })();
